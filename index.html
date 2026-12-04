@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人介紹</title>
+  <style>
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 16px;
+      background-color: #e2e8f0;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .role {
+      color: #64748b;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+    .bio {
+      line-height: 1.7;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      text-align: left;
+      font-size: 17px;
+      margin-bottom: 10px;
+      border-left: 4px solid #2563eb;
+      padding-left: 10px;
+    }
+    ul {
+      text-align: left;
+      padding-left: 20px;
+      margin: 0 0 24px;
+      line-height: 1.8;
+    }
+    .contact a {
+      display: inline-block;
+      text-decoration: none;
+      background-color: #2563eb;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .contact a:hover {
+      background-color: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- 將 src 換成你的照片網址或本機圖片檔名 -->
+    <img class="avatar" src="https://placeholder.com" alt="個人頭像">
+    <h1>王小明</h1>
+    <p class="role">前端開發新手｜喜歡動手做小工具</p>
+
+    <p class="bio">
+      嗨！我是小明，目前正在學習網頁製作與程式設計。喜歡把腦袋裡的點子變成實際能用的小頁面，也享受解決問題的成就感。
+    </p>
+
+    <h2 class="section-title">興趣與專長</h2>
+    <ul>
+      <li>寫網頁與研究新技術</li>
+      <li>喝咖啡、逛書店</li>
+      <li>週末騎車或散步放鬆</li>
+    </ul>
+
+    <div class="contact">
+      <a href="mailto:example@email.com">聯絡我</a>
+    </div>
+  </main>
+</body>
+</html>
