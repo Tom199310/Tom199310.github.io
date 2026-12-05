@@ -42,7 +42,7 @@
 
         /* 深色模式 */
         :root[data-theme="dark"] { /* 當 <html data-theme="dark"> 時，改用下面這組顏色 */
-            --bg: linear-gradient(135deg, #0f172a, #12202e); /* 深色背景漸層 */
+            --bg: linear-gradient(135deg, #070b19, #0f172a 55%, #162238); /* 深邃夜空背景漸層 */
             --card-bg: #1e293b; /* 名片底色：深藍灰 */
             --text: #e2e8f0; /* 一般文字：淺灰 */
             --text-muted: #94a3b8; /* 次要文字：灰藍 */
@@ -50,15 +50,15 @@
             --tag-bg: #26364d; /* 技能標籤底色 */
             --stat-bg: #243247; /* 數字亮點底色 */
             --accent: #6aaeff; /* 強調色：較亮的藍，深色底上才看得清楚 */
-            --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.55); /* 名片陰影改成黑色 */
+            --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.65); /* 名片陰影改成深黑 */
             --avatar-border: #1e293b; /* 頭像外框改成與名片同色 */
             --hover-shadow: rgba(106, 174, 255, 0.25); /* 滑過陰影顏色 */
             --toggle-bg: #1e293b; /* 切換按鈕底色 */
             --toggle-color: #fbbf24; /* 切換按鈕圖示：金黃色太陽 */
             --threads-bg: #ffffff; /* 深色模式 Threads 按鈕改白底 */
             --threads-text: #000000; /* 文字改黑，才看得見 */
-            --orb-opacity: 0.25; /* 深色模式降低色球濃度，避免太刺眼 */
-            --dot-color: rgba(148, 163, 184, 0.14); /* 深色模式的點點顏色改成淡灰藍 */
+            --orb-opacity: 0.18; /* 深色模式降低色球濃度，讓流星雨更清晰 */
+            --dot-color: rgba(255, 255, 255, 0.12); /* 深色模式的背景微光星點顏色 */
             --photo-bg: #26364d; /* 深色模式的相片底色 */
         } /* 結束深色變數 */
 
@@ -114,6 +114,95 @@
         @keyframes floatShape { /* 定義色球的飄動動畫 */
             to { transform: translate(40px, 60px) scale(1.15); } /* 終點：往右下移動 40px、60px，並放大 15% */
         } /* 結束 floatShape */
+
+        /* 深色模式專屬：夜空流星雨背景 */
+        .meteor-shower { /* 流星雨外層容器 */
+            position: fixed; /* 固定鋪滿整個視窗背景 */
+            inset: 0; /* 上下左右貼齊視窗邊緣 */
+            z-index: -1; /* 放在名片卡片後方 */
+            overflow: hidden; /* 裁掉超出螢幕的流星軌跡，不產生捲軸 */
+            pointer-events: none; /* 滑鼠點擊可穿透，不影響操作 */
+            display: none; /* 淺色模式預設完全隱藏 */
+        } /* 結束 .meteor-shower */
+        :root[data-theme="dark"] .meteor-shower { /* 僅在深色模式啟動時 */
+            display: block; /* 顯示流星雨容器 */
+        } /* 結束深色模式顯示規則 */
+
+        .meteor-shower::before { /* 用多重放射漸層繪製靜態遠方繁星 */
+            content: ""; /* 偽元素必填屬性 */
+            position: absolute; /* 絕對定位鋪滿夜空 */
+            inset: 0; /* 鋪滿整個容器 */
+            background-image: /* 疊加多組不同大小的白色微光星點 */
+                radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.85), transparent), /* 左上亮星 */
+                radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.6), transparent), /* 中左小星 */
+                radial-gradient(2px 2px at 45% 14%, rgba(186, 230, 253, 0.9), transparent), /* 上方偏藍亮星 */
+                radial-gradient(1px 1px at 63% 31%, rgba(255, 255, 255, 0.7), transparent), /* 中右小星 */
+                radial-gradient(1.5px 1.5px at 78% 12%, rgba(255, 255, 255, 0.85), transparent), /* 右上亮星 */
+                radial-gradient(1px 1px at 88% 48%, rgba(255, 255, 255, 0.55), transparent), /* 右側微星 */
+                radial-gradient(1.5px 1.5px at 18% 76%, rgba(186, 230, 253, 0.75), transparent), /* 左下微星 */
+                radial-gradient(1px 1px at 54% 82%, rgba(255, 255, 255, 0.65), transparent), /* 下方小星 */
+                radial-gradient(2px 2px at 84% 79%, rgba(255, 255, 255, 0.8), transparent); /* 右下亮星 */
+            background-size: 550px 550px; /* 每 550px 重複一次星空圖樣 */
+            animation: twinkleStars 5s ease-in-out infinite alternate; /* 5 秒週期的星光微微閃爍 */
+        } /* 結束繁星背景 */
+
+        @keyframes twinkleStars { /* 定義繁星閃爍動畫 */
+            from { opacity: 0.45; } /* 較暗狀態 */
+            to   { opacity: 0.95; } /* 較亮狀態 */
+        } /* 結束 @keyframes twinkleStars */
+
+        .meteor-shower span { /* 每一道流星的共用樣式（由右上往左下傾斜滑落） */
+            position: absolute; /* 絕對定位以便從不同起點出發 */
+            width: 150px; /* 流星光尾長度 */
+            height: 2px; /* 流星線條粗細 */
+            background: linear-gradient(90deg, #ffffff, rgba(125, 211, 252, 0.45), transparent); /* 漸層尾巴：左側最亮白光，向右逐漸淡出透明 */
+            border-radius: 999px; /* 圓角讓星頭更圓潤 */
+            opacity: 0; /* 尚未出發前保持透明 */
+            transform: rotate(-38deg); /* 逆時針旋轉 38 度，使流星朝左下方傾斜 */
+            animation: meteorFall linear infinite; /* 等速直線劃過夜空並無限循環 */
+        } /* 結束 .meteor-shower span */
+
+        .meteor-shower span::before { /* 流星最前端的發光星核 */
+            content: ""; /* 偽元素必填屬性 */
+            position: absolute; /* 絕對定位在光尾左端（前進方向） */
+            left: 0; /* 貼齊最前端 */
+            top: 50%; /* 垂直置中 */
+            transform: translateY(-50%); /* 精準垂直置中 */
+            width: 4px; /* 星核寬度 */
+            height: 4px; /* 星核高度 */
+            border-radius: 50%; /* 圓形亮點 */
+            background: #ffffff; /* 純白高光 */
+            box-shadow: 0 0 8px 2px rgba(125, 211, 252, 0.95), 0 0 16px 4px rgba(255, 255, 255, 0.6); /* 雙層淡藍與白色發光光暈 */
+        } /* 結束星核樣式 */
+
+        @keyframes meteorFall { /* 定義單顆流星劃過畫面的軌跡動畫 */
+            0% { /* 動畫起點 */
+                opacity: 0; /* 剛出現時透明 */
+                transform: rotate(-38deg) translateX(0); /* 位於初始出發位置 */
+            } /* 結束 0% */
+            8% { /* 快速亮起 */
+                opacity: 1; /* 達到最亮 */
+            } /* 結束 8% */
+            75% { /* 飛行中段維持亮度 */
+                opacity: 0.9; /* 保持清晰可見 */
+            } /* 結束 75% */
+            100% { /* 動畫終點（沿著傾斜角度往前衝出畫面） */
+                opacity: 0; /* 消散在夜空中 */
+                transform: rotate(-38deg) translateX(-115vmax); /* 往左下方移動 115vmax（足以橫跨整片螢幕） */
+            } /* 結束 100% */
+        } /* 結束 @keyframes meteorFall */
+
+        /* 為 10 顆流星設定不同的出發位置、速度與延遲，營造自然錯落的流星雨 */
+        .meteor-shower span:nth-child(1)  { top: -5%;  left: 25%; animation-duration: 3.6s; animation-delay: 0.2s; } /* 第 1 顆流星 */
+        .meteor-shower span:nth-child(2)  { top: -8%;  left: 48%; animation-duration: 4.2s; animation-delay: 1.4s; width: 180px; } /* 第 2 顆（較長） */
+        .meteor-shower span:nth-child(3)  { top: -4%;  left: 72%; animation-duration: 3.1s; animation-delay: 0.7s; } /* 第 3 顆（較快） */
+        .meteor-shower span:nth-child(4)  { top: 10%;  left: 95%; animation-duration: 4.5s; animation-delay: 2.1s; width: 120px; } /* 第 4 顆（從右側出發） */
+        .meteor-shower span:nth-child(5)  { top: 28%;  left: 102%; animation-duration: 3.8s; animation-delay: 0.5s; } /* 第 5 顆 */
+        .meteor-shower span:nth-child(6)  { top: -6%;  left: 60%; animation-duration: 5.0s; animation-delay: 3.0s; width: 200px; } /* 第 6 顆（長尾慢速） */
+        .meteor-shower span:nth-child(7)  { top: 18%;  left: 85%; animation-duration: 3.3s; animation-delay: 2.6s; } /* 第 7 顆 */
+        .meteor-shower span:nth-child(8)  { top: -10%; left: 38%; animation-duration: 4.0s; animation-delay: 3.8s; width: 130px; } /* 第 8 顆 */
+        .meteor-shower span:nth-child(9)  { top: 42%;  left: 105%; animation-duration: 3.5s; animation-delay: 1.9s; } /* 第 9 顆（中右側出發） */
+        .meteor-shower span:nth-child(10) { top: 4%;   left: 82%; animation-duration: 4.6s; animation-delay: 4.3s; width: 170px; } /* 第 10 顆 */
 
         /* 深色模式切換按鈕 */
         .theme-toggle { /* 右上角的圓形切換按鈕 */
@@ -172,24 +261,71 @@
             background-color: #4a90e2; /* 找不到照片時的備用底色 */
         } /* 結束 .header-banner */
 
-        /* 頭像設定 */
-        .avatar { /* 圓形大頭照 */
-            display: block; /* 變成區塊元素，才能用 auto 置中 */
+        /* 頭像設定（含旋轉彩虹光環） */
+        .avatar-wrapper { /* 頭像與彩虹光環的外層定位容器 */
+            position: relative; /* 作為內部偽元素光環的定位基準 */
+            width: 154px; /* 容器寬度（150px 頭像 + 左右各 2px 彩虹光環寬度） */
+            height: 154px; /* 容器高度（與寬度相同維持正圓） */
+            margin: -77px auto 0; /* 向上拉 77px（高度一半）跨在橫幅交界，左右 auto 水平置中 */
+            border-radius: 50%; /* 容器裁成正圓形 */
+            display: flex; /* 使用 flex 讓內部頭像垂直與水平置中 */
+            justify-content: center; /* 水平置中頭像 */
+            align-items: center; /* 垂直置中頭像 */
+            z-index: 1; /* 讓整個頭像區塊疊在橫幅上方 */
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); /* 容器下方的立體陰影 */
+            transition: transform 0.4s ease; /* 滑鼠移入時的縮放過渡動畫 */
+        } /* 結束 .avatar-wrapper */
+
+        .avatar-wrapper::before { /* 用偽元素製作旋轉的彩虹邊框光環 */
+            content: ""; /* 偽元素必填屬性，否則不會顯示 */
+            position: absolute; /* 絕對定位鋪滿整個容器 */
+            inset: 0; /* 上下左右距離皆為 0，與容器同大 */
+            border-radius: 50%; /* 裁成正圓形 */
+            background: conic-gradient(#ff2a85, #ff7b00, #ffd500, #00e676, #00b0ff, #7c4dff, #ff2a85); /* 圓錐漸層：紅粉→橘→黃→綠→藍→紫→回紅粉無縫銜接 */
+            animation: spinRainbow 4s linear infinite; /* 套用 360 度旋轉動畫，每圈 4 秒、等速、無限循環 */
+            z-index: -1; /* 放在頭像圖片的後方，只露出外圍邊框 */
+        } /* 結束 .avatar-wrapper::before */
+
+        .avatar-wrapper::after { /* 用第二個偽元素製作外圍擴散的柔光彩虹光暈 */
+            content: ""; /* 偽元素必填屬性 */
+            position: absolute; /* 絕對定位 */
+            inset: -5px; /* 比容器往外擴張 5px，產生發光外溢感 */
+            border-radius: 50%; /* 裁成正圓形 */
+            background: conic-gradient(#ff2a85, #ff7b00, #ffd500, #00e676, #00b0ff, #7c4dff, #ff2a85); /* 相同的無縫彩虹圓錐漸層 */
+            filter: blur(12px); /* 高斯模糊 12px，把銳利漸層變成柔和光暈 */
+            opacity: 0.75; /* 光暈透明度 75%，避免過於刺眼 */
+            animation: spinRainbow 4s linear infinite; /* 與邊框同步旋轉，讓光暈色彩一起流動 */
+            z-index: -2; /* 放在最底層，不遮擋光環與頭像 */
+        } /* 結束 .avatar-wrapper::after */
+
+        @keyframes spinRainbow { /* 定義彩虹光環 360 度旋轉的關鍵影格動畫 */
+            from { transform: rotate(0deg); } /* 起始角度：0 度 */
+            to   { transform: rotate(360deg); } /* 結束角度：順時針轉滿一圈 360 度 */
+        } /* 結束 @keyframes spinRainbow */
+
+        .avatar-wrapper:hover { /* 滑鼠移到頭像容器上時 */
+            transform: scale(1.06); /* 整體放大 6%，增加互動回饋感 */
+        } /* 結束 .avatar-wrapper:hover */
+
+        .avatar-wrapper:hover::before, /* 滑鼠移上去時選取彩虹邊框 */
+        .avatar-wrapper:hover::after { /* 以及外圍彩虹光暈 */
+            animation-duration: 1.5s; /* 旋轉速度加快為 1.5 秒一圈 */
+        } /* 結束加速旋轉設定 */
+
+        .avatar { /* 圓形大頭照本體 */
+            display: block; /* 區塊顯示，消除圖片底部預設空隙 */
             width: 150px; /* 頭像寬度 */
-            height: 150px; /* 頭像高度（和寬度相同才會是正圓） */
+            height: 150px; /* 頭像高度（與寬度相同維持正圓） */
             border-radius: 50%; /* 裁成圓形 */
-            border: 4px solid var(--avatar-border); /* 4px 實線外框，顏色跟隨主題 */
-            margin: -75px auto 0; /* 上移 75px（高度一半）跨在橫幅上，左右 auto 置中，下方 0 */
-            object-fit: cover; /* 照片填滿圓形並裁切，不會變形 */
+            border: 3px solid var(--avatar-border); /* 3px 內圈隔離邊框（跟隨深淺主題），讓照片與彩虹光環更分明 */
+            object-fit: cover; /* 照片填滿圓形並自動裁切，不會變形 */
             background-color: #eee; /* 照片載入前的灰色底 */
-            position: relative; /* 啟用 z-index 的前提 */
-            z-index: 1; /* 疊在橫幅上方 */
-            box-shadow: 0 0 0 6px rgba(80, 227, 194, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2); /* 兩層陰影：淡綠光環 + 下方柔和陰影 */
-            transition: transform 0.4s ease, border-color 0.4s ease; /* 放大旋轉與外框顏色的過渡 */
+            transition: transform 0.4s ease, border-color 0.4s ease; /* 滑鼠移入微轉與切換主題顏色的過渡動畫 */
         } /* 結束 .avatar */
-        .avatar:hover { /* 滑鼠移到頭像上 */
-            transform: scale(1.06) rotate(3deg); /* 放大 6% 並轉 3 度 */
-        } /* 結束 hover */
+
+        .avatar-wrapper:hover .avatar { /* 滑鼠移到頭像容器上時，裡面的照片 */
+            transform: rotate(3deg); /* 照片本身微幅傾斜 3 度，增添活潑感 */
+        } /* 結束 .avatar-wrapper:hover .avatar */
 
         /* 內容區塊 */
         .content { /* 橫幅下方的所有文字內容 */
@@ -527,6 +663,8 @@
         /* 尊重「減少動態效果」的系統設定 */
         @media (prefers-reduced-motion: reduce) { /* 使用者在系統設定開啟「減少動態效果」時 */
             .bg-shapes span { animation: none; } /* 色球停止飄動 */
+            .meteor-shower::before, .meteor-shower span { animation: none; } /* 流星雨與繁星閃爍停止（保留靜態星空） */
+            .avatar-wrapper::before, .avatar-wrapper::after { animation: none; } /* 彩虹光環停止旋轉（保留靜態漸層色彩） */
             .photo, .photo img { transition: none; } /* 相片的放大動畫也關閉 */
         } /* 結束 @media */
     </style> <!-- 結束 CSS 樣式區 -->
@@ -539,6 +677,20 @@
         <span></span> <!-- 第二顆色球：綠色 -->
         <span></span> <!-- 第三顆色球：紫色 -->
     </div> <!-- 結束色球容器 -->
+
+    <!-- 深色模式專屬：夜空流星雨背景（10 顆流星） -->
+    <div class="meteor-shower" aria-hidden="true"> <!-- 流星雨容器，淺色模式自動隱藏 -->
+        <span></span> <!-- 流星 1 -->
+        <span></span> <!-- 流星 2 -->
+        <span></span> <!-- 流星 3 -->
+        <span></span> <!-- 流星 4 -->
+        <span></span> <!-- 流星 5 -->
+        <span></span> <!-- 流星 6 -->
+        <span></span> <!-- 流星 7 -->
+        <span></span> <!-- 流星 8 -->
+        <span></span> <!-- 流星 9 -->
+        <span></span> <!-- 流星 10 -->
+    </div> <!-- 結束流星雨容器 -->
 
     <!-- 深色模式切換按鈕 -->
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"> <!-- 按鈕本體：id 給 JS 找、aria-label 給讀屏軟體、title 是滑過提示 -->
@@ -555,8 +707,11 @@
         <!-- 頂部橫幅照片 -->
         <div class="header-banner"></div> <!-- 頂部橫幅區塊（顯示 banner.jpg） -->
 
-        <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
-        <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        <!-- 個人頭像外層容器：負責承載旋轉的彩虹邊框與柔光光暈 -->
+        <div class="avatar-wrapper"> <!-- 頭像外層包裝容器開始 -->
+            <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
+            <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        </div> <!-- 頭像外層包裝容器結束 -->
 
         <div class="content"> <!-- 文字內容區塊開始 -->
             <h1>何訓毓 (Tom)</h1> <!-- 名字（漸層文字） -->
