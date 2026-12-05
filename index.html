@@ -35,6 +35,8 @@
             --toggle-color: #4a90e2; /* 切換按鈕的圖示顏色 */
             --threads-bg: #000000; /* Threads 按鈕底色：黑 */
             --threads-text: #ffffff; /* Threads 按鈕文字：白 */
+            --orb-opacity: 0.5; /* 柔光色球的濃度（淺色模式） */
+            --dot-color: rgba(74, 144, 226, 0.18); /* 背景點點紋路的顏色 */
         } /* 結束淺色變數 */
 
         /* 深色模式 */
@@ -54,6 +56,8 @@
             --toggle-color: #fbbf24; /* 切換按鈕圖示：金黃色太陽 */
             --threads-bg: #ffffff; /* 深色模式 Threads 按鈕改白底 */
             --threads-text: #000000; /* 文字改黑，才看得見 */
+            --orb-opacity: 0.25; /* 深色模式降低色球濃度，避免太刺眼 */
+            --dot-color: rgba(148, 163, 184, 0.14); /* 深色模式的點點顏色改成淡灰藍 */
         } /* 結束深色變數 */
 
         /* 基本樣式設定 */
@@ -75,6 +79,39 @@
             padding: 20px; /* 四周留 20px，避免名片貼到螢幕邊緣 */
             transition: color 0.4s ease; /* 文字顏色變化時用 0.4 秒漸變 */
         } /* 結束 body */
+
+        /* 背景：點點紋路 */
+        body::before { /* 用偽元素在 body 前面生成一層，不用額外寫 HTML */
+            content: ""; /* 偽元素一定要有 content 才會出現 */
+            position: fixed; /* 固定在畫面上 */
+            inset: 0; /* 上下左右都貼齊，鋪滿整個畫面 */
+            z-index: -1; /* 放在名片後面 */
+            pointer-events: none; /* 不攔截滑鼠點擊 */
+            background-image: radial-gradient(circle, var(--dot-color) 1.5px, transparent 1.5px); /* 用放射漸層畫出一個小圓點 */
+            background-size: 28px 28px; /* 每 28px 重複一個點，形成點陣 */
+        } /* 結束點點紋路 */
+
+        /* 背景：柔光色球 */
+        .bg-shapes { /* 放三顆色球的容器 */
+            position: fixed; /* 固定在畫面上 */
+            inset: 0; /* 鋪滿整個畫面 */
+            z-index: -1; /* 放在名片後面 */
+            overflow: hidden; /* 超出畫面的部分裁掉，不會出現橫向捲軸 */
+            pointer-events: none; /* 不攔截滑鼠點擊 */
+        } /* 結束 .bg-shapes */
+        .bg-shapes span { /* 三顆色球共用的樣式 */
+            position: absolute; /* 可以各自指定位置 */
+            border-radius: 50%; /* 變成圓形 */
+            filter: blur(60px); /* 模糊 60px，變成柔和的光暈 */
+            opacity: var(--orb-opacity); /* 濃度跟隨主題 */
+            animation: floatShape 1s ease-in-out infinite alternate; /* 14 秒的飄動動畫，無限重複並來回播放 */
+        } /* 結束共用樣式 */
+        .bg-shapes span:nth-child(1) { width: 320px; height: 320px; background: #4a90e2; top: -80px; left: -80px; } /* 第一顆：藍色，在左上角 */
+        .bg-shapes span:nth-child(2) { width: 380px; height: 380px; background: #50e3c2; bottom: -100px; right: -90px; animation-delay: -5s; } /* 第二顆：綠色，在右下角，動畫提早 5 秒開始 */
+        .bg-shapes span:nth-child(3) { width: 220px; height: 220px; background: #a78bfa; top: 45%; right: 12%; animation-delay: -9s; } /* 第三顆：紫色，在右側中間，動畫提早 9 秒開始 */
+        @keyframes floatShape { /* 定義色球的飄動動畫 */
+            to { transform: translate(40px, 60px) scale(1.15); } /* 終點：往右下移動 40px、60px，並放大 15% */
+        } /* 結束 floatShape */
 
         /* 深色模式切換按鈕 */
         .theme-toggle { /* 右上角的圓形切換按鈕 */
@@ -299,7 +336,7 @@
             margin-bottom: 16px; /* 與下方的距離 */
         } /* 結束 p */
         .qr-frame { /* QR Code 的外框 */
-            background: #ffffff;           /* QR Code 一律白底，才掃得到 */
+            background: #ffffff; /* QR Code 一律白底，才掃得到 */
             border: 3px solid #06c755; /* 3px 綠色外框 */
             border-radius: 14px; /* 圓角 */
             padding: 12px; /* 圖片與外框的距離 */
@@ -354,10 +391,23 @@
             .social-links { flex-direction: column; } /* 社群按鈕改成直排 */
             .btn { justify-content: center; } /* 按鈕內容置中 */
             .stats { flex-direction: column; } /* 數字方塊改成直排 */
+            .bg-shapes span { filter: blur(45px); } /* 手機上色球模糊度略降，效能較好 */
+        } /* 結束 @media */
+
+        /* 尊重「減少動態效果」的系統設定 */
+        @media (prefers-reduced-motion: reduce) { /* 使用者在系統設定開啟「減少動態效果」時 */
+            .bg-shapes span { animation: none; } /* 色球停止飄動 */
         } /* 結束 @media */
     </style> <!-- 結束 CSS 樣式區 -->
 </head> <!-- 結束設定區 -->
 <body> <!-- 網頁主體，所有看得到的內容都在這裡 -->
+
+    <!-- 背景柔光色球（三顆，樣式在上方 .bg-shapes） -->
+    <div class="bg-shapes" aria-hidden="true"> <!-- 色球容器；aria-hidden 表示輔助閱讀軟體不需要念它 -->
+        <span></span> <!-- 第一顆色球：藍色 -->
+        <span></span> <!-- 第二顆色球：綠色 -->
+        <span></span> <!-- 第三顆色球：紫色 -->
+    </div> <!-- 結束色球容器 -->
 
     <!-- 深色模式切換按鈕 -->
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"> <!-- 按鈕本體：id 給 JS 找、aria-label 給讀屏軟體、title 是滑過提示 -->
@@ -371,8 +421,8 @@
     </button> <!-- 結束切換按鈕 -->
 
     <div class="card"> <!-- 名片主容器開始 -->
-        <!-- 頂部漸層色塊 -->
-        <div class="header-banner"></div> <!-- 頂部橫幅區塊（現在顯示照片） -->
+        <!-- 頂部橫幅照片 -->
+        <div class="header-banner"></div> <!-- 頂部橫幅區塊（顯示 banner.jpg） -->
 
         <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
         <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
