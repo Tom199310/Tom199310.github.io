@@ -4,7 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>個人介紹 | 何訓毓</title>
+
+     <!-- 先決定主題再繪製頁面，避免載入時閃一下白色 -->
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("theme"); } catch (e) {}
+            if (!theme) {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
     <style>
+        /* 主題顏色變數：淺色（預設） */
+        :root {
+            --bg: linear-gradient(135deg, #eef5fc, #e6fbf5);
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-muted: #666666;
+            --text-bio: #444444;
+            --tag-bg: #eef5fc;
+            --stat-bg: #f4f9ff;
+            --accent: #4a90e2;
+            --accent-hover: #357abd;
+            --card-shadow: 0 15px 50px rgba(74, 144, 226, 0.35);
+            --avatar-border: #ffffff;
+            --hover-shadow: rgba(74, 144, 226, 0.25);
+            --toggle-bg: #ffffff;
+            --toggle-color: #4a90e2;
+        }
+
+        /* 深色模式 */
+        :root[data-theme="dark"] {
+            --bg: linear-gradient(135deg, #0f172a, #12202e);
+            --card-bg: #1e293b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-bio: #cbd5e1;
+            --tag-bg: #26364d;
+            --stat-bg: #243247;
+            --accent: #6aaeff;
+            --accent-hover: #4a90e2;
+            --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+            --avatar-border: #1e293b;
+            --hover-shadow: rgba(106, 174, 255, 0.25);
+            --toggle-bg: #1e293b;
+            --toggle-color: #fbbf24;
+        }
+
         /* 基本樣式設定 */
         * {
             box-sizing: border-box;
