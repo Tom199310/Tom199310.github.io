@@ -15,6 +15,28 @@
             } // 結束 if
             document.documentElement.setAttribute("data-theme", theme); // 把主題寫到 <html data-theme="...">，CSS 會依此換色
         })(); // 結束並立刻執行這個函式
+        .bg-shapes {
+    position: fixed;          /* 固定在畫面上 */
+    inset: 0;                 /* 鋪滿整個畫面 */
+    z-index: -1;              /* 放在名片後面 */
+    overflow: hidden;         /* 超出畫面的部分裁掉 */
+    pointer-events: none;     /* 不影響點擊 */
+}
+.bg-shapes span {
+    position: absolute;
+    border-radius: 50%;       /* 圓形 */
+    filter: blur(60px);       /* 模糊成柔光 */
+    opacity: 0.5;
+    animation: floatShape 14s ease-in-out infinite alternate;   /* 來回緩慢飄動 */
+}
+.bg-shapes span:nth-child(1) { width: 320px; height: 320px; background: #4a90e2; top: -80px;  left: -80px; }
+.bg-shapes span:nth-child(2) { width: 380px; height: 380px; background: #50e3c2; bottom: -100px; right: -90px; animation-delay: -5s; }
+.bg-shapes span:nth-child(3) { width: 220px; height: 220px; background: #a78bfa; top: 45%; right: 12%; animation-delay: -9s; }
+:root[data-theme="dark"] .bg-shapes span { opacity: 0.25; }   /* 深色模式降低亮度 */
+
+@keyframes floatShape {
+    to { transform: translate(40px, 60px) scale(1.15); }
+}
     </script> <!-- 結束這段 JavaScript -->
 
     <style> /* 開始 CSS 樣式區 */
@@ -63,6 +85,11 @@
             padding: 0; /* 清除所有預設內距 */
         } /* 結束 * */
         body { /* 整個網頁主體 */
+        <div class="bg-shapes">
+          <span></span>
+          <span></span>
+          <span></span>
+      </div>
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif; /* 字體清單，依序找系統有的字體，最後用微軟正黑體 */
             background: var(--bg); /* 背景使用主題變數 --bg */
             background-attachment: fixed; /* 背景固定不動，捲動時不會斷開 */
