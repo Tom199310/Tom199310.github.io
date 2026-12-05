@@ -173,23 +173,41 @@
         } /* 結束 .header-banner */
 
         /* 頭像設定 */
-        .avatar { /* 圓形大頭照 */
-            display: block; /* 變成區塊元素，才能用 auto 置中 */
-            width: 150px; /* 頭像寬度 */
-            height: 150px; /* 頭像高度（和寬度相同才會是正圓） */
-            border-radius: 50%; /* 裁成圓形 */
-            border: 4px solid var(--avatar-border); /* 4px 實線外框，顏色跟隨主題 */
-            margin: -75px auto 0; /* 上移 75px（高度一半）跨在橫幅上，左右 auto 置中，下方 0 */
-            object-fit: cover; /* 照片填滿圓形並裁切，不會變形 */
-            background-color: #eee; /* 照片載入前的灰色底 */
-            position: relative; /* 啟用 z-index 的前提 */
-            z-index: 1; /* 疊在橫幅上方 */
-            box-shadow: 0 0 0 6px rgba(80, 227, 194, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2); /* 兩層陰影：淡綠光環 + 下方柔和陰影 */
-            transition: transform 0.4s ease, border-color 0.4s ease; /* 放大旋轉與外框顏色的過渡 */
+        .avatar-ring { /* 彩虹光環容器 */
+ 　　　　   position: relative; /* 讓裡面的彩虹層可以定位 */
+  　　　　  width: 162px; /* 頭像 150px + 左右光環各 6px */
+ 　　　　   height: 162px; /* 同上，維持正圓 */
+  　　　　  padding: 6px; /* 光環厚度，想要更粗就調大，並同步調整寬高 */
+  　　　　  border-radius: 50%; /* 圓形 */
+  　　　　  margin: -81px auto 0; /* 上移高度的一半，跨在橫幅上，左右置中 */
+  　　　　  z-index: 1; /* 疊在橫幅上方 */
+  　　　　  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); /* 下方柔和陰影 */
+   　　　　 transition: transform 0.4s ease; /* 滑過時的放大過渡 */
+　　 　　} /* 結束 .avatar */
+        .avatar-ring::before { /* 用偽元素畫彩虹，頭像本身不會跟著轉 */
+　　　　　  content: "";
+  　　　　  position: absolute;
+  　　　　  inset: 0; /* 鋪滿整個光環範圍 */
+  　　　　  border-radius: 50%;
+　　　　    background: conic-gradient(#ff5f6d, #ffc371, #fff275, #7be495, #4facfe, #a78bfa, #ff5f6d); /* 紅橙黃綠藍紫，首尾同色才接得起來 */
+ 　　　　   animation: spinRing 6s linear infinite; /* 6 秒轉一圈，數字越小轉越快 */
+　　　　 } /* 結束 .avatar */
+        @keyframes spinRing { /* 光環旋轉動畫 */
+　　　　　  to { transform: rotate(360deg); }
         } /* 結束 .avatar */
         .avatar:hover { /* 滑鼠移到頭像上 */
             transform: scale(1.06) rotate(3deg); /* 放大 6% 並轉 3 度 */
         } /* 結束 hover */
+        .avatar { /* 圓形大頭照 */
+　　　　    position: relative; /* 疊在彩虹層上方 */
+    　　　　display: block;
+    　　　　width: 150px;
+    　　　　height: 150px;
+    　　　　border-radius: 50%;
+    　　　　border: 4px solid var(--avatar-border); /* 頭像與彩虹之間的細白邊（深色模式自動變深色） */
+    　　　　object-fit: cover;
+    　　　　background-color: #eee;
+　　　　 } /* 結束 .content */
 
         /* 內容區塊 */
         .content { /* 橫幅下方的所有文字內容 */
@@ -555,8 +573,10 @@
         <!-- 頂部橫幅照片 -->
         <div class="header-banner"></div> <!-- 頂部橫幅區塊（顯示 banner.jpg） -->
 
-        <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
-        <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 --><!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        <div class="avatar-ring">
+    <img src="123.jpg" alt="個人頭像" class="avatar">
+</div> 
 
         <div class="content"> <!-- 文字內容區塊開始 -->
             <h1>何訓毓 (Tom)</h1> <!-- 名字（漸層文字） -->
