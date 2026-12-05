@@ -544,6 +544,7 @@
 
         /* 尊重「減少動態效果」的系統設定 */
         @media (prefers-reduced-motion: reduce) { /* 使用者在系統設定開啟「減少動態效果」時 */
+            .avatar-ring::before { animation: none; }
             .bg-shapes span { animation: none; } /* 色球停止飄動 */
             .photo, .photo img { transition: none; } /* 相片的放大動畫也關閉 */
         } /* 結束 @media */
