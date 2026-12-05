@@ -13,7 +13,7 @@
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f7f6;
+            background-color:  linear-gradient(135deg, #eef5fc, #e6fbf5);   /* 淡淡的漸層背景 */
             color: #333;
             line-height: 1.6;
             display: flex;
@@ -32,6 +32,12 @@
             box-shadow: 0 15px 50px rgba(74, 144, 226, 0.35); /* 整個區塊的陰影 */
             overflow: hidden;
             text-align: center;
+            animation: fadeUp 0.8s ease both;   /* 進場動畫 */
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+
         }
 
         /* 頂部背景橫幅 */
@@ -49,6 +55,13 @@
             margin-top: -75px; /* 上移高度的一半，左右置中 */
             object-fit: cover;
             background-color: #eee;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 0 6px rgba(80, 227, 194, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s ease;
+        }
+        .avatar:hover {
+            transform: scale(1.06) rotate(3deg);
         }
 
         /* 內容區塊 */
@@ -58,7 +71,10 @@
         h1 {
             font-size: 1.8rem;
             margin-bottom: 5px;
-            color: #222;
+            background: linear-gradient(135deg, #4a90e2, #50e3c2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;   /* 漸層文字 */
         }
         .subtitle {
             color: #666;
@@ -69,6 +85,29 @@
             text-align: left;
             margin-bottom: 25px;
             color: #444;
+            display: inline-block;
+        }
+        /* 數字亮點 */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stat {
+            flex: 1;
+            background: #f4f9ff;
+            border-radius: 12px;
+            padding: 12px 8px;
+        }
+        .stat strong {
+            display: block;
+            font-size: 1.4rem;
+            color: #4a90e2;
+        }
+        .stat span {
+            font-size: 0.85rem;
+            color: #666;
         }
 
         /* 技能標籤 */
@@ -92,6 +131,7 @@
         .social-links {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
             gap: 15px;
         }
         .btn {
@@ -115,6 +155,21 @@
         .btn-outline:hover {
             background-color: #eef5fc;
         }
+        /* 標籤與按鈕的懸浮效果 */
+        .skill-tag, .btn {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease;
+        }
+        .skill-tag:hover, .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(74, 144, 226, 0.25);
+        }
+
+        /* 手機版調整 */
+        @media (max-width: 480px) {
+            .content { padding: 25px 20px 25px; }
+            .social-links { flex-direction: column; }
+            .stats { flex-direction: column; }
+        }
     </style>
 </head>
 <body>
@@ -132,14 +187,21 @@
             
             <div class="bio">
                 <p>📍 台中・東勢</p>
- <p>📷 喜歡用鏡頭收藏日常與風景</p>
- <p>✈️ 總在探索下一段未知的旅程</p>
- <p>🍲 蔬食・鍋物・在地小吃愛好者</p>
+　　　　　　　　 <p>📷 喜歡用鏡頭收藏日常與風景</p>
+ 　　　　　　　　<p>✈️ 總在探索下一段未知的旅程</p>
+ 　　　　　　　　<p>🍲 蔬食・鍋物・在地小吃愛好者</p>
+            </div>
+
+            <!-- 數字亮點（數字可換成你的真實資料） -->
+            <div class="stats">
+                <div class="stat"><strong>10+</strong><span>旅遊地點</span></div>
+                <div class="stat"><strong>1000+</strong><span>攝影作品</span></div>
+                <div class="stat"><strong>∞</strong><span>美食清單</span></div>
             </div>
 
             <!-- 技能列表 -->
             <div class="skills">
-                <span class="skill-tag"><H1>叫我大帥哥</H1></span> 
+                <span class="skill-tag">叫我大帥哥</span> 
                 <span class="skill-tag">烹飪</span>
                 <span class="skill-tag">素食(蛋奶素)</span>
                 <span class="skill-tag">機械加工</span>
