@@ -37,6 +37,7 @@
             --threads-text: #ffffff; /* Threads 按鈕文字：白 */
             --orb-opacity: 0.5; /* 柔光色球的濃度（淺色模式） */
             --dot-color: rgba(74, 144, 226, 0.18); /* 背景點點紋路的顏色 */
+            --photo-bg: #e4edf7; /* 相片載入前（或找不到時）的底色 */
         } /* 結束淺色變數 */
 
         /* 深色模式 */
@@ -58,6 +59,7 @@
             --threads-text: #000000; /* 文字改黑，才看得見 */
             --orb-opacity: 0.25; /* 深色模式降低色球濃度，避免太刺眼 */
             --dot-color: rgba(148, 163, 184, 0.14); /* 深色模式的點點顏色改成淡灰藍 */
+            --photo-bg: #26364d; /* 深色模式的相片底色 */
         } /* 結束深色變數 */
 
         /* 基本樣式設定 */
@@ -254,6 +256,135 @@
             font-weight: 500; /* 字重中等 */
         } /* 結束 .skill-tag */
 
+        /* 相簿區 */
+        .gallery { /* 整個相簿區塊 */
+            margin-bottom: 30px; /* 與下方社群按鈕的距離 */
+        } /* 結束 .gallery */
+        .gallery-title { /* 相簿標題「攝影相簿」 */
+            font-size: 1.1rem; /* 標題字體大小 */
+            font-weight: 600; /* 字重偏粗 */
+            color: var(--text); /* 文字顏色跟隨主題 */
+            margin-bottom: 12px; /* 與下方相片的距離 */
+        } /* 結束 .gallery-title */
+        .gallery-grid { /* 相片的格狀排列 */
+            display: grid; /* 使用格狀排版 */
+            grid-template-columns: repeat(3, 1fr); /* 分成 3 欄，寬度相等 */
+            gap: 8px; /* 相片之間的間距 */
+        } /* 結束 .gallery-grid */
+        .photo { /* 單一相片的按鈕（整張縮圖都可以點） */
+            position: relative; /* 讓裡面的元素可以定位 */
+            aspect-ratio: 1 / 1; /* 長寬比 1:1，變成正方形 */
+            border: none; /* 去掉按鈕預設邊框 */
+            padding: 0; /* 去掉按鈕預設內距 */
+            border-radius: 10px; /* 圓角 */
+            overflow: hidden; /* 放大的相片超出範圍的部分會被裁掉 */
+            background: var(--photo-bg); /* 相片載入前的底色 */
+            cursor: zoom-in; /* 滑鼠變成放大鏡，提示可以點擊放大 */
+            transition: transform 0.25s ease, box-shadow 0.25s ease; /* 位移與陰影的過渡動畫 */
+        } /* 結束 .photo */
+        .photo img { /* 縮圖裡的相片 */
+            width: 100%; /* 寬度填滿方塊 */
+            height: 100%; /* 高度填滿方塊 */
+            object-fit: cover; /* 填滿並自動裁切，不變形 */
+            display: block; /* 避免圖片底下出現多餘空隙 */
+            transition: transform 0.4s ease; /* 縮放的過渡動畫 */
+        } /* 結束 .photo img */
+        .photo:hover { /* 滑鼠移到相片上 */
+            transform: translateY(-3px); /* 整張往上浮 3px */
+            box-shadow: 0 8px 18px var(--hover-shadow); /* 出現陰影 */
+        } /* 結束 hover */
+        .photo:hover img { /* 滑鼠移到相片上時，裡面的圖片 */
+            transform: scale(1.08); /* 放大 8%，有「拉近」的感覺 */
+        } /* 結束 hover img */
+        .photo:focus-visible { /* 用鍵盤 Tab 選到相片時 */
+            outline: 3px solid var(--accent); /* 顯示強調色外框，方便辨識目前位置 */
+            outline-offset: 2px; /* 外框與相片保持 2px 距離 */
+        } /* 結束 focus */
+        .photo.missing img { /* 圖片找不到時 */
+            display: none; /* 隱藏破圖圖示 */
+        } /* 結束 missing img */
+        .photo.missing::after { /* 圖片找不到時，在方塊中間顯示替代圖示 */
+            content: "📷"; /* 顯示相機表情符號 */
+            position: absolute; /* 絕對定位，才能置中 */
+            inset: 0; /* 鋪滿整個方塊 */
+            display: flex; /* 用 flex 讓符號置中 */
+            align-items: center; /* 垂直置中 */
+            justify-content: center; /* 水平置中 */
+            font-size: 1.6rem; /* 符號大小 */
+            opacity: 0.5; /* 半透明，看起來比較柔和 */
+        } /* 結束 missing after */
+
+        /* 相簿放大瀏覽視窗 */
+        .lightbox { /* 放大瀏覽視窗本體（<dialog> 元素） */
+            border: none; /* 去掉預設邊框 */
+            background: transparent; /* 透明底，只顯示相片 */
+            max-width: 100vw; /* 最大寬度不超過螢幕 */
+            max-height: 100vh; /* 最大高度不超過螢幕 */
+            width: 100%; /* 寬度鋪滿 */
+            height: 100%; /* 高度鋪滿 */
+            overflow: hidden; /* 不出現捲軸 */
+        } /* 結束 .lightbox */
+        .lightbox::backdrop { /* 視窗後方的遮罩層 */
+            background: rgba(0, 0, 0, 0.85); /* 深色半透明遮罩，讓相片更突出 */
+            backdrop-filter: blur(4px); /* 後方畫面稍微模糊 */
+        } /* 結束 backdrop */
+        .lightbox[open] { /* 視窗開啟時 */
+            display: flex; /* 用 flex 讓內容置中 */
+            align-items: center; /* 垂直置中 */
+            justify-content: center; /* 水平置中 */
+            animation: popIn 0.3s ease both; /* 播放 0.3 秒的彈出動畫 */
+        } /* 結束 [open] */
+        @keyframes popIn { /* 定義彈出動畫（QR Code 視窗也共用） */
+            from { opacity: 0; transform: scale(0.92); } /* 起點：透明且略小 */
+            to   { opacity: 1; transform: scale(1); } /* 終點：不透明、正常大小 */
+        } /* 結束 popIn */
+        .lightbox figure { /* 放相片與說明的容器 */
+            display: flex; /* 垂直排列相片與說明 */
+            flex-direction: column; /* 由上而下排列 */
+            align-items: center; /* 水平置中 */
+            gap: 10px; /* 相片與說明的間距 */
+            max-width: 92vw; /* 最寬為螢幕的 92% */
+        } /* 結束 figure */
+        .lightbox img { /* 放大的相片 */
+            max-width: 100%; /* 不超過容器寬度 */
+            max-height: 78vh; /* 不超過螢幕高度的 78% */
+            border-radius: 10px; /* 圓角 */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); /* 陰影 */
+            object-fit: contain; /* 完整顯示不裁切 */
+        } /* 結束 lightbox img */
+        .lightbox figcaption { /* 相片下方的說明文字 */
+            color: #ffffff; /* 白色文字 */
+            font-size: 0.95rem; /* 字體大小 */
+            text-align: center; /* 置中 */
+        } /* 結束 figcaption */
+        .lb-btn { /* 放大視窗裡的圓形按鈕（上一張、下一張、關閉） */
+            position: absolute; /* 絕對定位 */
+            width: 44px; /* 按鈕寬度 */
+            height: 44px; /* 按鈕高度 */
+            border: none; /* 去掉邊框 */
+            border-radius: 50%; /* 圓形 */
+            background: rgba(255, 255, 255, 0.18); /* 半透明白底 */
+            color: #ffffff; /* 白色圖示 */
+            font-size: 1.4rem; /* 圖示大小 */
+            line-height: 1; /* 行高 1，讓符號置中 */
+            cursor: pointer; /* 滑鼠變手指 */
+            transition: background-color 0.25s ease; /* 底色過渡 */
+        } /* 結束 .lb-btn */
+        .lb-btn:hover { /* 滑鼠移上去 */
+            background: rgba(255, 255, 255, 0.32); /* 底色變亮 */
+        } /* 結束 hover */
+        .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); } /* 上一張：靠左、垂直置中 */
+        .lb-next { right: 16px; top: 50%; transform: translateY(-50%); } /* 下一張：靠右、垂直置中 */
+        .lb-close { top: 16px; right: 16px; } /* 關閉：右上角 */
+        .lb-count { /* 頁碼（例如 2 / 6） */
+            position: absolute; /* 絕對定位 */
+            top: 24px; /* 距離頂端 24px */
+            left: 50%; /* 水平置中的第一步 */
+            transform: translateX(-50%); /* 水平置中的第二步 */
+            color: rgba(255, 255, 255, 0.8); /* 淡白色文字 */
+            font-size: 0.9rem; /* 字體略小 */
+        } /* 結束 .lb-count */
+
         /* 社群按鈕（圖示 + 文字，使用各平台品牌色） */
         .social-links { /* 社群按鈕的外層 */
             display: flex; /* 橫向排列 */
@@ -321,10 +452,6 @@
         .qr-dialog[open] { /* 視窗開啟的狀態 */
             animation: popIn 0.3s ease both; /* 播放 0.3 秒的彈出動畫 */
         } /* 結束 [open] */
-        @keyframes popIn { /* 定義彈出動畫 */
-            from { opacity: 0; transform: scale(0.92); } /* 起點：透明且略小 */
-            to   { opacity: 1; transform: scale(1); } /* 終點：不透明、正常大小 */
-        } /* 結束 popIn */
         .qr-dialog h2 { /* 視窗標題「加我 LINE 好友」 */
             font-size: 1.2rem; /* 字體大小 */
             margin-bottom: 4px; /* 與下方的距離 */
@@ -392,11 +519,15 @@
             .btn { justify-content: center; } /* 按鈕內容置中 */
             .stats { flex-direction: column; } /* 數字方塊改成直排 */
             .bg-shapes span { filter: blur(45px); } /* 手機上色球模糊度略降，效能較好 */
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); } /* 手機上相簿改成 2 欄，縮圖才夠大 */
+            .lb-prev { left: 8px; } /* 手機上「上一張」更靠邊 */
+            .lb-next { right: 8px; } /* 手機上「下一張」更靠邊 */
         } /* 結束 @media */
 
         /* 尊重「減少動態效果」的系統設定 */
         @media (prefers-reduced-motion: reduce) { /* 使用者在系統設定開啟「減少動態效果」時 */
             .bg-shapes span { animation: none; } /* 色球停止飄動 */
+            .photo, .photo img { transition: none; } /* 相片的放大動畫也關閉 */
         } /* 結束 @media */
     </style> <!-- 結束 CSS 樣式區 -->
 </head> <!-- 結束設定區 -->
@@ -457,6 +588,19 @@
                 <span class="skill-tag">素食(蛋奶素)</span> <!-- 標籤八 -->
             </div> <!-- 結束技能標籤 -->
 
+            <!-- 相簿區：請建立 photos 資料夾，放入 photo1.jpg ~ photo6.jpg -->
+            <div class="gallery"> <!-- 相簿區塊開始 -->
+                <h2 class="gallery-title">📷 攝影相簿</h2> <!-- 相簿標題 -->
+                <div class="gallery-grid" id="galleryGrid"> <!-- 相片格狀區，id 給 JS 找到所有縮圖 -->
+                    <button class="photo" type="button" aria-label="放大相片 1"><img src="photos/photo1.jpg" alt="旅行風景" data-caption="旅行風景" loading="lazy"></button> <!-- 相片 1：data-caption 是放大後顯示的說明；loading="lazy" 表示捲到附近才載入 -->
+                    <button class="photo" type="button" aria-label="放大相片 2"><img src="photos/photo2.jpg" alt="街角日常" data-caption="街角日常" loading="lazy"></button> <!-- 相片 2 -->
+                    <button class="photo" type="button" aria-label="放大相片 3"><img src="photos/photo3.jpg" alt="在地美食" data-caption="在地美食" loading="lazy"></button> <!-- 相片 3 -->
+                    <button class="photo" type="button" aria-label="放大相片 4"><img src="photos/photo4.jpg" alt="山林景色" data-caption="山林景色" loading="lazy"></button> <!-- 相片 4 -->
+                    <button class="photo" type="button" aria-label="放大相片 5"><img src="photos/photo5.jpg" alt="蔬食料理" data-caption="蔬食料理" loading="lazy"></button> <!-- 相片 5 -->
+                    <button class="photo" type="button" aria-label="放大相片 6"><img src="photos/photo6.jpg" alt="夕陽時刻" data-caption="夕陽時刻" loading="lazy"></button> <!-- 相片 6 -->
+                </div> <!-- 結束相片格狀區 -->
+            </div> <!-- 結束相簿區塊 -->
+
             <!-- 社群與聯絡方式 -->
             <div class="social-links"> <!-- 社群按鈕區塊開始 -->
                 <a href="https://www.facebook.com/he.xun.yu.2025" target="_blank" class="btn btn-facebook"> <!-- Facebook 連結：target="_blank" 代表在新分頁開啟 -->
@@ -491,6 +635,18 @@
         </div> <!-- 結束文字內容區塊 -->
     </div> <!-- 結束名片主容器 -->
 
+    <!-- 相簿放大瀏覽視窗 -->
+    <dialog class="lightbox" id="lightbox" aria-label="相片放大瀏覽"> <!-- 放大視窗：平常隱藏，點縮圖時才由 JS 開啟 -->
+        <span class="lb-count" id="lbCount">1 / 6</span> <!-- 頁碼，由 JS 更新 -->
+        <button class="lb-btn lb-close" type="button" id="lbClose" aria-label="關閉">✕</button> <!-- 關閉按鈕（右上角） -->
+        <button class="lb-btn lb-prev" type="button" id="lbPrev" aria-label="上一張">‹</button> <!-- 上一張按鈕（左側） -->
+        <figure> <!-- 相片與說明的組合 -->
+            <img src="" alt="" id="lbImg"> <!-- 放大的相片，src 由 JS 填入 -->
+            <figcaption id="lbCaption"></figcaption> <!-- 相片說明，由 JS 填入 -->
+        </figure> <!-- 結束組合 -->
+        <button class="lb-btn lb-next" type="button" id="lbNext" aria-label="下一張">›</button> <!-- 下一張按鈕（右側） -->
+    </dialog> <!-- 結束放大視窗 -->
+
     <!-- LINE QR Code 彈出視窗 -->
     <dialog class="qr-dialog" id="qrDialog"> <!-- 彈出視窗：平常隱藏，由 JS 呼叫 showModal() 才顯示 -->
         <h2>加我 LINE 好友</h2> <!-- 視窗標題 -->
@@ -516,6 +672,46 @@
             root.setAttribute("data-theme", next); // 把新主題寫回 <html>，CSS 會自動換色
             try { localStorage.setItem("theme", next); } catch (e) {} // 存到瀏覽器，下次開啟還記得；失敗就略過
         }); // 結束點擊事件
+
+        // 相簿：縮圖載入失敗時顯示替代圖示，點擊後放大瀏覽
+        var photos = Array.prototype.slice.call(document.querySelectorAll("#galleryGrid .photo")); // 找出所有相片按鈕，轉成陣列方便使用
+        var lightbox = document.getElementById("lightbox"); // 取得放大視窗
+        var lbImg = document.getElementById("lbImg"); // 取得放大視窗裡的相片
+        var lbCaption = document.getElementById("lbCaption"); // 取得相片說明的位置
+        var lbCount = document.getElementById("lbCount"); // 取得頁碼的位置
+        var current = 0; // 記錄目前看的是第幾張（從 0 開始）
+
+        photos.forEach(function (btn, i) { // 逐一處理每一張相片
+            var img = btn.querySelector("img"); // 取得按鈕裡的圖片
+            img.addEventListener("error", function () { // 如果這張圖片載入失敗（檔案不存在）
+                btn.classList.add("missing"); // 加上 missing 樣式，改顯示相機圖示
+            }); // 結束圖片錯誤事件
+            btn.addEventListener("click", function () { // 點擊這張相片時
+                show(i); // 顯示第 i 張
+                lightbox.showModal(); // 開啟放大視窗
+            }); // 結束點擊事件
+        }); // 結束逐張處理
+
+        function show(i) { // 定義「顯示第 i 張」的函式
+            current = (i + photos.length) % photos.length; // 超過最後一張就回到第一張，小於 0 就跳到最後一張（循環瀏覽）
+            var img = photos[current].querySelector("img"); // 取得目前這張的縮圖
+            lbImg.src = img.src; // 放大視窗使用同一張相片
+            lbImg.alt = img.alt; // 沿用替代文字
+            lbCaption.textContent = img.dataset.caption || ""; // 顯示說明文字，沒有就留空
+            lbCount.textContent = (current + 1) + " / " + photos.length; // 更新頁碼，例如「2 / 6」
+        } // 結束 show 函式
+
+        document.getElementById("lbPrev").addEventListener("click", function () { show(current - 1); }); // 點「上一張」
+        document.getElementById("lbNext").addEventListener("click", function () { show(current + 1); }); // 點「下一張」
+        document.getElementById("lbClose").addEventListener("click", function () { lightbox.close(); }); // 點「關閉」
+        lightbox.addEventListener("click", function (e) { // 點擊放大視窗時
+            if (e.target === lightbox) lightbox.close(); // 如果點到空白處（不是相片或按鈕），就關閉
+        }); // 結束空白處點擊事件
+        document.addEventListener("keydown", function (e) { // 監聽鍵盤按鍵
+            if (!lightbox.open) return; // 視窗沒開就不處理
+            if (e.key === "ArrowLeft") show(current - 1); // 按左鍵：上一張
+            if (e.key === "ArrowRight") show(current + 1); // 按右鍵：下一張
+        }); // 結束鍵盤事件（Esc 關閉由瀏覽器內建處理）
 
         // LINE QR Code 視窗
         var dialog = document.getElementById("qrDialog"); // 取得彈出視窗元素
