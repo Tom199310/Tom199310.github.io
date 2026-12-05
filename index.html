@@ -70,7 +70,39 @@
             align-items: center;
             min-height: 100vh;
             padding: 20px;
+            transition: color 0.4s ease;
         }
+
+        /* 深色模式切換按鈕 */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            width: 46px;
+            height: 46px;
+            border: none;
+            border-radius: 50%;
+            background: var(--toggle-bg);
+            color: var(--toggle-color);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease, background-color 0.4s ease;
+        }
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.08);
+        }
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+        /* 淺色模式顯示月亮（點擊切到深色），深色模式顯示太陽 */
+        .theme-toggle .icon-sun { display: none; }
+        :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
         /* 個人名片主容器 */
         .card {
