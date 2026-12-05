@@ -1,520 +1,493 @@
-<!DOCTYPE html> <!-- 宣告這是 HTML5 文件 -->
-<html lang="zh-Hant"> <!-- 網頁根元素，語言設為繁體中文 -->
-<head> <!-- 網頁的設定區（不會顯示在畫面上） -->
-    <meta charset="UTF-8"> <!-- 使用 UTF-8 編碼，中文才不會變亂碼 -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 讓手機版寬度依螢幕調整，不會縮得很小 -->
-    <title>個人介紹 | 何訓毓</title> <!-- 瀏覽器分頁上顯示的標題 -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人介紹 | 何訓毓</title>
 
     <!-- 先決定主題再繪製頁面，避免載入時閃一下白色 -->
-    <script> <!-- 開始一段 JavaScript -->
-        (function () { // 立即執行函式，避免變數污染到其他地方
-            var theme = null; // 準備一個變數存放主題，預設為空
-            try { theme = localStorage.getItem("theme"); } catch (e) {} // 讀取上次儲存的主題，讀不到就略過
-            if (!theme) { // 如果沒有儲存過主題（第一次來）
-                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; // 依系統設定選深色或淺色
-            } // 結束 if
-            document.documentElement.setAttribute("data-theme", theme); // 把主題寫到 <html data-theme="...">，CSS 會依此換色
-        })(); // 結束並立刻執行這個函式
-        .bg-shapes {
-    position: fixed;          /* 固定在畫面上 */
-    inset: 0;                 /* 鋪滿整個畫面 */
-    z-index: -1;              /* 放在名片後面 */
-    overflow: hidden;         /* 超出畫面的部分裁掉 */
-    pointer-events: none;     /* 不影響點擊 */
-}
-.bg-shapes span {
-    position: absolute;
-    border-radius: 50%;       /* 圓形 */
-    filter: blur(60px);       /* 模糊成柔光 */
-    opacity: 0.5;
-    animation: floatShape 14s ease-in-out infinite alternate;   /* 來回緩慢飄動 */
-}
-.bg-shapes span:nth-child(1) { width: 320px; height: 320px; background: #4a90e2; top: -80px;  left: -80px; }
-.bg-shapes span:nth-child(2) { width: 380px; height: 380px; background: #50e3c2; bottom: -100px; right: -90px; animation-delay: -5s; }
-.bg-shapes span:nth-child(3) { width: 220px; height: 220px; background: #a78bfa; top: 45%; right: 12%; animation-delay: -9s; }
-:root[data-theme="dark"] .bg-shapes span { opacity: 0.25; }   /* 深色模式降低亮度 */
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("theme"); } catch (e) {}
+            if (!theme) {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
 
-@keyframes floatShape {
-    to { transform: translate(40px, 60px) scale(1.15); }
-}
-    </script> <!-- 結束這段 JavaScript -->
-
-    <style> /* 開始 CSS 樣式區 */
+    <style>
         /* 主題顏色變數：淺色（預設） */
-        :root { /* :root 代表整個頁面，變數寫在這裡全站都能用 */
-            --bg: linear-gradient(135deg, #eef5fc, #e6fbf5); /* 頁面背景：淡藍到淡綠的斜向漸層 */
-            --card-bg: #ffffff; /* 名片底色：白色 */
-            --text: #333333; /* 一般文字顏色：深灰 */
-            --text-muted: #666666; /* 次要文字顏色：中灰 */
-            --text-bio: #444444; /* 自我介紹文字顏色 */
-            --tag-bg: #eef5fc; /* 技能標籤的底色：淡藍 */
-            --stat-bg: #f4f9ff; /* 數字亮點方塊的底色 */
-            --accent: #4a90e2; /* 主題強調色：藍色 */
-            --card-shadow: 0 15px 50px rgba(74, 144, 226, 0.4); /* 名片陰影：藍色光暈 */
-            --avatar-border: #ffffff; /* 頭像外框顏色：白色 */
-            --hover-shadow: rgba(74, 144, 226, 0.4); /* 滑鼠移上去時的陰影顏色 */
-            --toggle-bg: #ffffff; /* 切換按鈕的底色 */
-            --toggle-color: #4a90e2; /* 切換按鈕的圖示顏色 */
-            --threads-bg: #000000; /* Threads 按鈕底色：黑 */
-            --threads-text: #ffffff; /* Threads 按鈕文字：白 */
-        } /* 結束淺色變數 */
+        :root {
+            --bg: linear-gradient(135deg, #eef5fc, #e6fbf5);
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-muted: #666666;
+            --text-bio: #444444;
+            --tag-bg: #eef5fc;
+            --stat-bg: #f4f9ff;
+            --accent: #4a90e2;
+            --card-shadow: 0 15px 50px rgba(74, 144, 226, 0.35);
+            --avatar-border: #ffffff;
+            --hover-shadow: rgba(74, 144, 226, 0.25);
+            --toggle-bg: #ffffff;
+            --toggle-color: #4a90e2;
+            --threads-bg: #000000;
+            --threads-text: #ffffff;
+        }
 
         /* 深色模式 */
-        :root[data-theme="dark"] { /* 當 <html data-theme="dark"> 時，改用下面這組顏色 */
-            --bg: linear-gradient(135deg, #0f172a, #12202e); /* 深色背景漸層 */
-            --card-bg: #1e293b; /* 名片底色：深藍灰 */
-            --text: #e2e8f0; /* 一般文字：淺灰 */
-            --text-muted: #94a3b8; /* 次要文字：灰藍 */
-            --text-bio: #cbd5e1; /* 自我介紹文字：較亮的灰 */
-            --tag-bg: #26364d; /* 技能標籤底色 */
-            --stat-bg: #243247; /* 數字亮點底色 */
-            --accent: #6aaeff; /* 強調色：較亮的藍，深色底上才看得清楚 */
-            --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.55); /* 名片陰影改成黑色 */
-            --avatar-border: #1e293b; /* 頭像外框改成與名片同色 */
-            --hover-shadow: rgba(106, 174, 255, 0.4); /* 滑過陰影顏色 */
-            --toggle-bg: #1e293b; /* 切換按鈕底色 */
-            --toggle-color: #fbbf24; /* 切換按鈕圖示：金黃色太陽 */
-            --threads-bg: #ffffff; /* 深色模式 Threads 按鈕改白底 */
-            --threads-text: #000000; /* 文字改黑，才看得見 */
-        } /* 結束深色變數 */
+        :root[data-theme="dark"] {
+            --bg: linear-gradient(135deg, #0f172a, #12202e);
+            --card-bg: #1e293b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-bio: #cbd5e1;
+            --tag-bg: #26364d;
+            --stat-bg: #243247;
+            --accent: #6aaeff;
+            --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+            --avatar-border: #1e293b;
+            --hover-shadow: rgba(106, 174, 255, 0.25);
+            --toggle-bg: #1e293b;
+            --toggle-color: #fbbf24;
+            --threads-bg: #ffffff;
+            --threads-text: #000000;
+        }
 
         /* 基本樣式設定 */
-        * { /* * 代表所有元素 */
-            box-sizing: border-box; /* 寬高計算包含內距與邊框，排版比較好算 */
-            margin: 0; /* 清除所有預設外距 */
-            padding: 0; /* 清除所有預設內距 */
-        } /* 結束 * */
-        body { /* 整個網頁主體 */
-        <div class="bg-shapes">
-          <span></span>
-          <span></span>
-          <span></span>
-      </div>
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif; /* 字體清單，依序找系統有的字體，最後用微軟正黑體 */
-            background: var(--bg); /* 背景使用主題變數 --bg */
-            background-attachment: fixed; /* 背景固定不動，捲動時不會斷開 */
-            color: var(--text); /* 文字顏色使用主題變數 */
-            line-height: 1.6; /* 行高 1.6 倍，文字比較不擠 */
-            display: flex; /* 使用 flex 排版，方便置中 */
-            justify-content: center; /* 水平置中 */
-            align-items: center; /* 垂直置中 */
-            min-height: 100vh; /* 至少和螢幕一樣高 */
-            padding: 20px; /* 四周留 20px，避免名片貼到螢幕邊緣 */
-            transition: color 0.4s ease; /* 文字顏色變化時用 0.4 秒漸變 */
-        } /* 結束 body */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            background: var(--bg);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: color 0.4s ease;
+        }
 
         /* 深色模式切換按鈕 */
-        .theme-toggle { /* 右上角的圓形切換按鈕 */
-            position: fixed; /* 固定在畫面上，捲動也不會跑掉 */
-            top: 20px; /* 距離頂端 20px */
-            right: 20px; /* 距離右邊 20px */
-            z-index: 10; /* 疊在其他元素上方 */
-            width: 46px; /* 按鈕寬度 */
-            height: 46px; /* 按鈕高度 */
-            border: none; /* 去掉預設邊框 */
-            border-radius: 50%; /* 變成圓形 */
-            background: var(--toggle-bg); /* 底色使用主題變數 */
-            color: var(--toggle-color); /* 圖示顏色使用主題變數 */
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); /* 淡淡的陰影 */
-            cursor: pointer; /* 滑鼠移上去變成手指 */
-            display: flex; /* 用 flex 讓圖示置中 */
-            justify-content: center; /* 圖示水平置中 */
-            align-items: center; /* 圖示垂直置中 */
-            transition: transform 0.3s ease, background-color 0.4s ease; /* 變形與底色變化的過渡動畫 */
-        } /* 結束 .theme-toggle */
-        .theme-toggle:hover { /* 滑鼠移到切換按鈕上 */
-            transform: rotate(20deg) scale(1.08); /* 旋轉 20 度並放大 8% */
-        } /* 結束 hover */
-        .theme-toggle svg { /* 按鈕裡的圖示 */
-            width: 24px; /* 圖示寬度 */
-            height: 24px; /* 圖示高度 */
-        } /* 結束 svg */
-        .theme-toggle .icon-sun { display: none; } /* 淺色模式時隱藏太陽圖示 */
-        :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; } /* 深色模式時顯示太陽 */
-        :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; } /* 深色模式時隱藏月亮 */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            width: 46px;
+            height: 46px;
+            border: none;
+            border-radius: 50%;
+            background: var(--toggle-bg);
+            color: var(--toggle-color);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease, background-color 0.4s ease;
+        }
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.08);
+        }
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+        .theme-toggle .icon-sun { display: none; }
+        :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
         /* 個人名片主容器 */
-        .card { /* 整張名片 */
-            background-color: var(--card-bg); /* 底色使用主題變數 */
-            max-width: 600px; /* 最寬 600px，電腦上不會太寬 */
-            width: 100%; /* 小螢幕時佔滿可用寬度 */
-            border-radius: 16px; /* 四個角做成圓角 */
-            box-shadow: var(--card-shadow); /* 陰影使用主題變數 */
-            overflow: hidden; /* 超出圓角的內容（如橫幅照片）會被裁掉 */
-            text-align: center; /* 裡面的文字置中 */
-            animation: fadeUp 2s ease 0.3s both; /* 進場動畫：名稱 fadeUp、2 秒、緩動、延遲 0.3 秒、保持首尾狀態 */
-            transition: background-color 0.4s ease, box-shadow 0.4s ease; /* 切換主題時底色與陰影漸變 */
-        } /* 結束 .card */
-        @keyframes fadeUp { /* 定義名為 fadeUp 的動畫 */
-            from { opacity: 0; transform: translateY(30px); } /* 起點：全透明，位置在下方 30px */
-            to   { opacity: 1; transform: translateY(0); } /* 終點：完全不透明，回到原位 */
-        } /* 結束 fadeUp */
+        .card {
+            background-color: var(--card-bg);
+            max-width: 600px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            text-align: center;
+            animation: fadeUp 2s ease 0.3s both;   /* 等 0.3 秒後才開始 */
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
         /* 頂部背景橫幅 */
-        .header-banner { /* 名片最上方的照片區塊 */
-            height: 300px; /* 橫幅高度，想要照片更大可調高 */
-            background-image: linear-gradient(135deg, rgba(74, 144, 226, 0.3), rgba(80, 227, 194, 0.3)), /* 上層：半透明藍綠漸層，保留藍綠色調 */
-                url("banner.jpg"); /* 下層：你的橫幅照片，放在同一個資料夾 */
-            background-size: cover; /* 照片填滿整個區塊並自動裁切，不變形 */
-            background-position: center; /* 照片從正中央開始顯示，可改 top、bottom */
-            background-color: #4a90e2; /* 找不到照片時的備用底色 */
-        } /* 結束 .header-banner */
+        .header-banner {
+           height: 300px;                       /* 想要照片更大可調高 */
+           background-image: linear-gradient(135deg, rgba(74, 144, 226, 0.3), rgba(80, 227, 194, 0.3)),/* 保留藍綠色調 */
+               url("banner.jpg"); 　　　　　　　 /* 你的橫幅照片 */
+           background-size: cover;              /* 填滿並自動裁切，不變形 */
+           background-position: center;         /* 想顯示照片的哪個部分，可改 top、bottom 等 */
+           background-color: #4a90e2;           /* 照片找不到時的備用底色 */
+        }
 
         /* 頭像設定 */
-        .avatar { /* 圓形大頭照 */
-            display: block; /* 變成區塊元素，才能用 auto 置中 */
-            width: 150px; /* 頭像寬度 */
-            height: 150px; /* 頭像高度（和寬度相同才會是正圓） */
-            border-radius: 50%; /* 裁成圓形 */
-            border: 4px solid var(--avatar-border); /* 4px 實線外框，顏色跟隨主題 */
-            margin: -75px auto 0; /* 上移 75px（高度一半）跨在橫幅上，左右 auto 置中，下方 0 */
-            object-fit: cover; /* 照片填滿圓形並裁切，不會變形 */
-            background-color: #eee; /* 照片載入前的灰色底 */
-            position: relative; /* 啟用 z-index 的前提 */
-            z-index: 1; /* 疊在橫幅上方 */
-            box-shadow: 0 0 0 6px rgba(80, 227, 194, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2); /* 兩層陰影：淡綠光環 + 下方柔和陰影 */
-            transition: transform 0.4s ease, border-color 0.4s ease; /* 放大旋轉與外框顏色的過渡 */
-        } /* 結束 .avatar */
-        .avatar:hover { /* 滑鼠移到頭像上 */
-            transform: scale(1.06) rotate(3deg); /* 放大 6% 並轉 3 度 */
-        } /* 結束 hover */
+        .avatar {
+            display: block;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid var(--avatar-border);
+            margin: -75px auto 0;
+            object-fit: cover;
+            background-color: #eee;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 0 6px rgba(80, 227, 194, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+        .avatar:hover {
+            transform: scale(1.06) rotate(3deg);
+        }
 
         /* 內容區塊 */
-        .content { /* 橫幅下方的所有文字內容 */
-            padding: 25px 30px 30px; /* 內距：上 25px、左右 30px、下 30px */
-        } /* 結束 .content */
-        h1 { /* 名字標題 */
-            font-size: 1.8rem; /* 字體大小 1.8 倍 */
-            margin-bottom: 5px; /* 與下方副標題的距離 */
-            background: linear-gradient(135deg, #4a90e2, #50e3c2); /* 藍到綠的漸層當背景 */
-            -webkit-background-clip: text; /* 背景只顯示在文字形狀內（Safari / Chrome 寫法） */
-            background-clip: text; /* 標準寫法，同上 */
-            color: transparent; /* 文字本身透明，才能透出漸層 */
-        } /* 結束 h1 */
-        .subtitle { /* 名字下方的副標題 */
-            color: var(--text-muted); /* 使用次要文字色 */
-            font-size: 1rem; /* 標準字體大小 */
-            margin-bottom: 20px; /* 與下方內容的距離 */
-        } /* 結束 .subtitle */
-        .bio { /* 自我介紹區塊 */
-            text-align: left; /* 文字靠左對齊 */
-            margin-bottom: 25px; /* 與下方的距離 */
-            color: var(--text-bio); /* 文字顏色 */
-            display: inline-block; /* 寬度隨內容縮小，整塊會被外層置中，裡面文字仍靠左 */
-        } /* 結束 .bio */
+        .content {
+            padding: 25px 30px 30px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #4a90e2, #50e3c2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+        .bio {
+            text-align: left;
+            margin-bottom: 25px;
+            color: var(--text-bio);
+            display: inline-block;
+        }
 
         /* 數字亮點 */
-        .stats { /* 三個數字方塊的外層 */
-            display: flex; /* 橫向並排 */
-            justify-content: center; /* 水平置中 */
-            gap: 12px; /* 方塊之間的間距 */
-            margin-bottom: 25px; /* 與下方的距離 */
-        } /* 結束 .stats */
-        .stat { /* 單一數字方塊 */
-            flex: 1; /* 三個方塊平均分配寬度 */
-            background: var(--stat-bg); /* 底色跟隨主題 */
-            border-radius: 12px; /* 圓角 */
-            padding: 12px 8px; /* 內距：上下 12px、左右 8px */
-            transition: background-color 0.4s ease; /* 切換主題時底色漸變 */
-        } /* 結束 .stat */
-        .stat strong { /* 方塊裡的大數字 */
-            display: block; /* 獨佔一行，文字說明會在下一行 */
-            font-size: 1.4rem; /* 數字字體較大 */
-            color: var(--accent); /* 使用強調色 */
-        } /* 結束 strong */
-        .stat span { /* 方塊裡的說明文字 */
-            font-size: 0.85rem; /* 字體較小 */
-            color: var(--text-muted); /* 次要文字色 */
-        } /* 結束 span */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stat {
+            flex: 1;
+            background: var(--stat-bg);
+            border-radius: 12px;
+            padding: 12px 8px;
+            transition: background-color 0.4s ease;
+        }
+        .stat strong {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--accent);
+        }
+        .stat span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
 
         /* 技能標籤 */
-        .skills { /* 技能標籤的外層 */
-            display: flex; /* 橫向排列 */
-            flex-wrap: wrap; /* 放不下時自動換行 */
-            justify-content: center; /* 水平置中 */
-            gap: 10px; /* 標籤之間的間距 */
-            margin-bottom: 30px; /* 與下方的距離 */
-        } /* 結束 .skills */
-        .skill-tag { /* 單一技能標籤 */
-            background-color: var(--tag-bg); /* 標籤底色 */
-            color: var(--accent); /* 標籤文字用強調色 */
-            padding: 6px 14px; /* 內距：上下 6px、左右 14px */
-            border-radius: 20px; /* 大圓角，變成膠囊形狀 */
-            font-size: 0.9rem; /* 字體略小 */
-            font-weight: 500; /* 字重中等 */
-        } /* 結束 .skill-tag */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .skill-tag {
+            background-color: var(--tag-bg);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
 
         /* 社群按鈕（圖示 + 文字，使用各平台品牌色） */
-        .social-links { /* 社群按鈕的外層 */
-            display: flex; /* 橫向排列 */
-            justify-content: center; /* 水平置中 */
-            flex-wrap: wrap; /* 放不下時換行 */
-            gap: 12px; /* 按鈕之間的間距 */
-        } /* 結束 .social-links */
-        .btn { /* 所有社群按鈕共用的樣式 */
-            display: inline-flex; /* 圖示與文字並排，且寬度隨內容 */
-            align-items: center; /* 圖示與文字垂直置中對齊 */
-            gap: 8px; /* 圖示與文字的間距 */
-            text-decoration: none; /* 去掉連結底線 */
-            padding: 10px 20px; /* 內距：上下 10px、左右 20px */
-            border-radius: 8px; /* 圓角 */
-            font-weight: bold; /* 粗體 */
-            color: #ffffff; /* 預設文字白色 */
-        } /* 結束 .btn */
-        .btn svg { /* 按鈕裡的圖示 */
-            width: 20px; /* 圖示寬度 */
-            height: 20px; /* 圖示高度 */
-            flex-shrink: 0; /* 空間不夠時圖示不被壓扁 */
-        } /* 結束 .btn svg */
-        .btn-facebook { /* Facebook 按鈕 */
-            background-color: #1877f2; /* Facebook 品牌藍 */
-        } /* 結束 Facebook */
-        .btn-instagram { /* Instagram 按鈕 */
-            background: linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%); /* Instagram 品牌漸層：黃、橘、粉、紫、藍 */
-        } /* 結束 Instagram */
-        .btn-threads { /* Threads 按鈕 */
-            background-color: var(--threads-bg); /* 淺色黑底、深色白底 */
-            color: var(--threads-text); /* 淺色白字、深色黑字 */
-        } /* 結束 Threads */
-        .btn-line { /* LINE 按鈕 */
-            background-color: #06c755; /* LINE 品牌綠 */
-        } /* 結束 LINE */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .btn-facebook {
+            background-color: #1877f2;
+        }
+        .btn-instagram {
+            background: linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%);
+        }
+        .btn-threads {
+            background-color: var(--threads-bg);
+            color: var(--threads-text);
+        }
+        .btn-line {
+            background-color: #06c755;
+        }
 
         /* 標籤與按鈕的懸浮效果 */
-        .skill-tag, .btn { /* 技能標籤和按鈕都套用 */
-            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease; /* 位移、陰影、亮度的過渡動畫 */
-        } /* 結束 transition */
-        .skill-tag:hover, .btn:hover { /* 滑鼠移上去時 */
-            transform: translateY(-3px); /* 往上浮 3px */
-            box-shadow: 0 6px 14px var(--hover-shadow); /* 出現下方陰影 */
-        } /* 結束 hover */
-        .btn:hover { /* 只有按鈕滑過時 */
-            filter: brightness(1.1); /* 亮度提高 10% */
-        } /* 結束 .btn:hover */
+        .skill-tag, .btn {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+        .skill-tag:hover, .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px var(--hover-shadow);
+        }
+        .btn:hover {
+            filter: brightness(1.1);
+        }
 
         /* LINE QR Code 彈出視窗 */
-        .qr-dialog { /* 彈出視窗本體（<dialog> 元素） */
-            margin: auto; /* 在畫面正中央 */
-            border: none; /* 去掉預設邊框 */
-            border-radius: 16px; /* 圓角 */
-            padding: 28px 28px 24px; /* 內距：上 28px、左右 28px、下 24px */
-            width: min(340px, calc(100% - 40px)); /* 寬度最大 340px，小螢幕時左右各留 20px */
-            text-align: center; /* 文字置中 */
-            background: var(--card-bg); /* 底色跟隨主題 */
-            color: var(--text); /* 文字顏色跟隨主題 */
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); /* 較深的大陰影 */
-        } /* 結束 .qr-dialog */
-        .qr-dialog::backdrop { /* 視窗後方的遮罩層 */
-            background: rgba(0, 0, 0, 0.55); /* 半透明黑色 */
-            backdrop-filter: blur(3px); /* 讓後方畫面稍微模糊 */
-        } /* 結束 backdrop */
-        .qr-dialog[open] { /* 視窗開啟的狀態 */
-            animation: popIn 0.3s ease both; /* 播放 0.3 秒的彈出動畫 */
-        } /* 結束 [open] */
-        @keyframes popIn { /* 定義彈出動畫 */
-            from { opacity: 0; transform: scale(0.92); } /* 起點：透明且略小 */
-            to   { opacity: 1; transform: scale(1); } /* 終點：不透明、正常大小 */
-        } /* 結束 popIn */
-        .qr-dialog h2 { /* 視窗標題「加我 LINE 好友」 */
-            font-size: 1.2rem; /* 字體大小 */
-            margin-bottom: 4px; /* 與下方的距離 */
-            color: #06c755; /* LINE 綠色 */
-        } /* 結束 h2 */
-        .qr-dialog p { /* 視窗裡的說明文字 */
-            font-size: 0.9rem; /* 字體略小 */
-            color: var(--text-muted); /* 次要文字色 */
-            margin-bottom: 16px; /* 與下方的距離 */
-        } /* 結束 p */
-        .qr-frame { /* QR Code 的外框 */
+        .qr-dialog {
+            margin: auto;
+            border: none;
+            border-radius: 16px;
+            padding: 28px 28px 24px;
+            width: min(340px, calc(100% - 40px));
+            text-align: center;
+            background: var(--card-bg);
+            color: var(--text);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        .qr-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(3px);
+        }
+        .qr-dialog[open] {
+            animation: popIn 0.3s ease both;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        .qr-dialog h2 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            color: #06c755;
+        }
+        .qr-dialog p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .qr-frame {
             background: #ffffff;           /* QR Code 一律白底，才掃得到 */
-            border: 3px solid #06c755; /* 3px 綠色外框 */
-            border-radius: 14px; /* 圓角 */
-            padding: 12px; /* 圖片與外框的距離 */
-            margin: 0 auto 16px; /* 左右置中，下方留 16px */
-            width: 220px; /* 外框寬度 */
-            height: 220px; /* 外框高度（正方形） */
-            display: flex; /* 用 flex 讓圖片置中 */
-            align-items: center; /* 垂直置中 */
-            justify-content: center; /* 水平置中 */
-        } /* 結束 .qr-frame */
-        .qr-frame img { /* QR Code 圖片 */
-            width: 100%; /* 寬度填滿外框 */
-            height: 100%; /* 高度填滿外框 */
-            object-fit: contain; /* 完整顯示不裁切，維持比例 */
-        } /* 結束 img */
-        .qr-missing { /* 找不到圖片時的提示文字 */
-            display: none; /* 平常隱藏，由 JavaScript 在圖片失敗時才顯示 */
-            font-size: 0.85rem; /* 字體較小 */
-            color: #666; /* 灰色文字 */
-            line-height: 1.5; /* 行高 */
-        } /* 結束 .qr-missing */
-        .qr-actions { /* 視窗底部按鈕列 */
-            display: flex; /* 橫向並排 */
-            gap: 10px; /* 兩顆按鈕的間距 */
-            justify-content: center; /* 置中 */
-        } /* 結束 .qr-actions */
-        .qr-actions a, /* 「開啟 LINE」連結 */
-        .qr-actions button { /* 以及「關閉」按鈕，兩者共用樣式 */
-            flex: 1; /* 兩顆按鈕平均分配寬度 */
-            font: inherit; /* 沿用頁面字體（按鈕預設不會） */
-            font-weight: bold; /* 粗體 */
-            font-size: 0.9rem; /* 字體大小 */
-            padding: 9px 12px; /* 內距 */
-            border-radius: 8px; /* 圓角 */
-            cursor: pointer; /* 滑鼠變手指 */
-            text-decoration: none; /* 去掉連結底線 */
-        } /* 結束共用樣式 */
-        .qr-open { /* 「開啟 LINE」按鈕 */
-            background: #06c755; /* 綠色底 */
-            color: #ffffff; /* 白色文字 */
-            border: 1px solid #06c755; /* 綠色邊框 */
-        } /* 結束 .qr-open */
-        .qr-close { /* 「關閉」按鈕 */
-            background: transparent; /* 透明底 */
-            color: var(--text-muted); /* 次要文字色 */
-            border: 1px solid var(--text-muted); /* 灰色邊框 */
-        } /* 結束 .qr-close */
+            border: 3px solid #06c755;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 0 auto 16px;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .qr-missing {
+            display: none;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        .qr-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .qr-actions a,
+        .qr-actions button {
+            flex: 1;
+            font: inherit;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .qr-open {
+            background: #06c755;
+            color: #ffffff;
+            border: 1px solid #06c755;
+        }
+        .qr-close {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+        }
 
         /* 手機版調整 */
-        @media (max-width: 480px) { /* 螢幕寬度 480px 以下（手機）才套用 */
-            .content { padding: 25px 20px 25px; } /* 手機上左右內距縮小為 20px */
-            .social-links { flex-direction: column; } /* 社群按鈕改成直排 */
-            .btn { justify-content: center; } /* 按鈕內容置中 */
-            .stats { flex-direction: column; } /* 數字方塊改成直排 */
-        } /* 結束 @media */
-    </style> <!-- 結束 CSS 樣式區 -->
-</head> <!-- 結束設定區 -->
-<body> <!-- 網頁主體，所有看得到的內容都在這裡 -->
+        @media (max-width: 480px) {
+            .content { padding: 25px 20px 25px; }
+            .social-links { flex-direction: column; }
+            .btn { justify-content: center; }
+            .stats { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
 
     <!-- 深色模式切換按鈕 -->
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"> <!-- 按鈕本體：id 給 JS 找、aria-label 給讀屏軟體、title 是滑過提示 -->
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"> <!-- 月亮圖示，顏色跟隨按鈕文字色 -->
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/> <!-- 畫出月亮的形狀 -->
-        </svg> <!-- 結束月亮 -->
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <!-- 太陽圖示，用線條繪製 -->
-            <circle cx="12" cy="12" r="4" fill="currentColor"/> <!-- 太陽中間的實心圓 -->
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/> <!-- 八條太陽光芒 -->
-        </svg> <!-- 結束太陽 -->
-    </button> <!-- 結束切換按鈕 -->
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" fill="currentColor"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+    </button>
 
-    <div class="card"> <!-- 名片主容器開始 -->
+    <div class="card">
         <!-- 頂部漸層色塊 -->
-        <div class="header-banner"></div> <!-- 頂部橫幅區塊（現在顯示照片） -->
+        <div class="header-banner"></div>
 
         <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
-        <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        <img src="123.jpg" alt="個人頭像" class="avatar">
 
-        <div class="content"> <!-- 文字內容區塊開始 -->
-            <h1>何訓毓 (Tom)</h1> <!-- 名字（漸層文字） -->
-            <p class="subtitle">國立中興大學生 / 食品加工製造作業員</p> <!-- 副標題：身分說明 -->
+        <div class="content">
+            <h1>何訓毓 (Tom)</h1>
+            <p class="subtitle">國立中興大學生 / 食品加工製造作業員</p>
 
-            <div class="bio"> <!-- 自我介紹區塊開始 -->
-                <p>📍 台中・東勢</p> <!-- 居住地 -->
-                <p>📷 喜歡用鏡頭收藏日常與風景</p> <!-- 攝影興趣 -->
-                <p>✈️ 總在探索下一段未知的旅程</p> <!-- 旅遊興趣 -->
-                <p>🍲 蔬食・鍋物・在地小吃愛好者</p> <!-- 美食興趣 -->
-            </div> <!-- 結束自我介紹 -->
+            <div class="bio">
+                <p>📍 台中・東勢</p>
+                <p>📷 喜歡用鏡頭收藏日常與風景</p>
+                <p>✈️ 總在探索下一段未知的旅程</p>
+                <p>🍲 蔬食・鍋物・在地小吃愛好者</p>
+            </div>
 
             <!-- 數字亮點（數字可換成你的真實資料） -->
-            <div class="stats"> <!-- 數字亮點區塊開始 -->
-                <div class="stat"><strong>20+</strong><span>旅遊地點</span></div> <!-- 方塊一：大數字 + 說明 -->
-                <div class="stat"><strong>1000+</strong><span>攝影作品</span></div> <!-- 方塊二 -->
-                <div class="stat"><strong>∞</strong><span>美食清單</span></div> <!-- 方塊三：無限符號 -->
-            </div> <!-- 結束數字亮點 -->
+            <div class="stats">
+                <div class="stat"><strong>20+</strong><span>旅遊地點</span></div>
+                <div class="stat"><strong>1000+</strong><span>攝影作品</span></div>
+                <div class="stat"><strong>∞</strong><span>美食清單</span></div>
+            </div>
 
             <!-- 技能列表 -->
-            <div class="skills"> <!-- 技能標籤區塊開始 -->
-                <span class="skill-tag">重型動力機械</span> <!-- 標籤一 -->
-                <span class="skill-tag">AutoCAD/SolidWorks</span> <!-- 標籤二 -->
-                <span class="skill-tag">機械車床銑床加工</span> <!-- 標籤三 -->
-                <span class="skill-tag">陸軍儀隊</span> <!-- 標籤四 -->
-                <span class="skill-tag">烹飪</span> <!-- 標籤五 -->
-                <span class="skill-tag">攝影</span> <!-- 標籤六 -->
-                <span class="skill-tag">旅遊</span> <!-- 標籤七 -->
-                <span class="skill-tag">素食(蛋奶素)</span> <!-- 標籤八 -->
-            </div> <!-- 結束技能標籤 -->
+            <div class="skills">
+                <span class="skill-tag">重型動力機械</span>
+                <span class="skill-tag">AutoCAD/SolidWorks</span>
+                <span class="skill-tag">機械車床銑床加工</span>
+                <span class="skill-tag">陸軍儀隊</span>
+                <span class="skill-tag">烹飪</span>
+                <span class="skill-tag">攝影</span>
+                <span class="skill-tag">旅遊</span>
+                <span class="skill-tag">素食(蛋奶素)</span>
+            </div>
 
             <!-- 社群與聯絡方式 -->
-            <div class="social-links"> <!-- 社群按鈕區塊開始 -->
-                <a href="https://www.facebook.com/he.xun.yu.2025" target="_blank" class="btn btn-facebook"> <!-- Facebook 連結：target="_blank" 代表在新分頁開啟 -->
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"> <!-- Facebook 圖示，顏色跟隨文字色 -->
-                        <path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/> <!-- 畫出「f」的形狀 -->
-                    </svg> <!-- 結束圖示 -->
-                    Facebook <!-- 按鈕文字 -->
-                </a> <!-- 結束 Facebook 連結 -->
-                <a href="https://www.instagram.com/abc1233738/" target="_blank" class="btn btn-instagram"> <!-- Instagram 連結 -->
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <!-- Instagram 圖示：用 2px 線條繪製，圓頭圓角 -->
-                        <rect x="3" y="3" width="18" height="18" rx="5"/> <!-- 圓角方形的相機外框 -->
-                        <circle cx="12" cy="12" r="4"/> <!-- 中間的鏡頭圓圈 -->
-                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/> <!-- 右上角的小圓點（閃光燈） -->
-                    </svg> <!-- 結束圖示 -->
-                    Instagram <!-- 按鈕文字 -->
-                </a> <!-- 結束 Instagram 連結 -->
-                <a href="https://www.threads.com/@abc1233738" target="_blank" class="btn btn-threads"> <!-- Threads 連結 -->
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <!-- Threads 圖示：線條繪製 -->
-                        <path d="M17.5 12.5c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5 1.5-3.5 3.5-3.5 3.5 1.5 3.5 3.5v1c0 1.2.8 2 1.8 2 1.3 0 2.2-1.4 2.2-4.5a8 8 0 1 0-3.2 6.4"/> <!-- 畫出類似 @ 的螺旋形狀 -->
-                    </svg> <!-- 結束圖示 -->
-                    Threads <!-- 按鈕文字 -->
-                </a> <!-- 結束 Threads 連結 -->
+            <div class="social-links">
+                <a href="https://www.facebook.com/he.xun.yu.2025" target="_blank" class="btn btn-facebook">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/>
+                    </svg>
+                    Facebook
+                </a>
+                <a href="https://www.instagram.com/abc1233738/" target="_blank" class="btn btn-instagram">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                    Instagram
+                </a>
+                <a href="https://www.threads.com/@abc1233738" target="_blank" class="btn btn-threads">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17.5 12.5c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5 1.5-3.5 3.5-3.5 3.5 1.5 3.5 3.5v1c0 1.2.8 2 1.8 2 1.3 0 2.2-1.4 2.2-4.5a8 8 0 1 0-3.2 6.4"/>
+                    </svg>
+                    Threads
+                </a>
                 <!-- LINE：點擊後彈出 QR Code 視窗 -->
-                <a href="https://line.me/ti/p/~你的LINE_ID" target="_blank" class="btn btn-line" id="lineBtn"> <!-- LINE 連結：id 給 JS 找到並改成開啟視窗；請把「你的LINE_ID」換成真實 ID -->
-                    <svg viewBox="0 0 24 24" aria-hidden="true"> <!-- LINE 圖示 -->
-                        <path fill="currentColor" d="M12 2.5C6.5 2.5 2 6.1 2 10.6c0 4 3.5 7.3 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.7-3.4 7.8-5.8c1.4-1.6 2.1-3.2 2.1-5 0-4.5-4.5-8.1-10-8.1z"/> <!-- 畫出對話框形狀 -->
-                        <text x="12" y="12.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" font-weight="800" fill="#06c755">LINE</text> <!-- 在對話框中央寫上綠色的 LINE 字樣 -->
-                    </svg> <!-- 結束圖示 -->
-                    LINE <!-- 按鈕文字 -->
-                </a> <!-- 結束 LINE 連結 -->
-            </div> <!-- 結束社群按鈕 -->
-        </div> <!-- 結束文字內容區塊 -->
-    </div> <!-- 結束名片主容器 -->
+                <a href="https://line.me/ti/p/~你的LINE_ID" target="_blank" class="btn btn-line" id="lineBtn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="currentColor" d="M12 2.5C6.5 2.5 2 6.1 2 10.6c0 4 3.5 7.3 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.7-3.4 7.8-5.8c1.4-1.6 2.1-3.2 2.1-5 0-4.5-4.5-8.1-10-8.1z"/>
+                        <text x="12" y="12.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" font-weight="800" fill="#06c755">LINE</text>
+                    </svg>
+                    LINE
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- LINE QR Code 彈出視窗 -->
-    <dialog class="qr-dialog" id="qrDialog"> <!-- 彈出視窗：平常隱藏，由 JS 呼叫 showModal() 才顯示 -->
-        <h2>加我 LINE 好友</h2> <!-- 視窗標題 -->
-        <p>用 LINE 掃描下方 QR Code</p> <!-- 視窗說明文字 -->
+    <dialog class="qr-dialog" id="qrDialog">
+        <h2>加我 LINE 好友</h2>
+        <p>用 LINE 掃描下方 QR Code</p>
 
-        <div class="qr-frame"> <!-- QR Code 外框開始 -->
+        <div class="qr-frame">
             <!-- 請將你的 LINE QR Code 圖片命名為 line-qr.png，放在與此 HTML 同一個資料夾 -->
-            <img src="line-qr.png" alt="LINE QR Code" id="qrImg"> <!-- QR Code 圖片，id 給 JS 偵測載入失敗用 -->
-            <span class="qr-missing" id="qrMissing">找不到 line-qr.png<br>請把 QR Code 圖片放在同一個資料夾</span> <!-- 圖片找不到時才顯示的提示，<br> 是換行 -->
-        </div> <!-- 結束 QR Code 外框 -->
+            <img src="line-qr.png" alt="LINE QR Code" id="qrImg">
+            <span class="qr-missing" id="qrMissing">找不到 line-qr.png<br>請把 QR Code 圖片放在同一個資料夾</span>
+        </div>
 
-        <div class="qr-actions"> <!-- 底部按鈕列開始 -->
-            <a class="qr-open" href="https://line.me/ti/p/~你的LINE_ID" target="_blank">開啟 LINE</a> <!-- 直接開啟 LINE 加好友連結（記得換 ID） -->
-            <button class="qr-close" type="button" id="qrClose">關閉</button> <!-- 關閉視窗按鈕，id 給 JS 綁定點擊事件 -->
-        </div> <!-- 結束按鈕列 -->
-    </dialog> <!-- 結束彈出視窗 -->
+        <div class="qr-actions">
+            <a class="qr-open" href="https://line.me/ti/p/~你的LINE_ID" target="_blank">開啟 LINE</a>
+            <button class="qr-close" type="button" id="qrClose">關閉</button>
+        </div>
+    </dialog>
 
-    <script> <!-- 開始網頁互動用的 JavaScript -->
+    <script>
         // 深色／淺色切換，並記住選擇
-        document.getElementById("themeToggle").addEventListener("click", function () { // 找到切換按鈕，點擊時執行下面的動作
-            var root = document.documentElement; // 取得 <html> 元素
-            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; // 目前是深色就換淺色，反之亦然
-            root.setAttribute("data-theme", next); // 把新主題寫回 <html>，CSS 會自動換色
-            try { localStorage.setItem("theme", next); } catch (e) {} // 存到瀏覽器，下次開啟還記得；失敗就略過
-        }); // 結束點擊事件
+        document.getElementById("themeToggle").addEventListener("click", function () {
+            var root = document.documentElement;
+            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try { localStorage.setItem("theme", next); } catch (e) {}
+        });
 
         // LINE QR Code 視窗
-        var dialog = document.getElementById("qrDialog"); // 取得彈出視窗元素
-        var qrImg = document.getElementById("qrImg"); // 取得 QR Code 圖片元素
+        var dialog = document.getElementById("qrDialog");
+        var qrImg = document.getElementById("qrImg");
 
-        document.getElementById("lineBtn").addEventListener("click", function (e) { // 找到 LINE 按鈕，點擊時執行
-            e.preventDefault(); // 取消連結原本的跳轉行為
-            dialog.showModal(); // 改成顯示彈出視窗
-        }); // 結束 LINE 按鈕事件
-        document.getElementById("qrClose").addEventListener("click", function () { // 找到「關閉」按鈕，點擊時執行
-            dialog.close(); // 關閉視窗
-        }); // 結束關閉按鈕事件
+        document.getElementById("lineBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            dialog.showModal();
+        });
+        document.getElementById("qrClose").addEventListener("click", function () {
+            dialog.close();
+        });
         // 點視窗外面的灰色區域也能關閉
-        dialog.addEventListener("click", function (e) { // 監聽視窗上的點擊
-            if (e.target === dialog) dialog.close(); // 如果點到的是視窗本身（遮罩區域）而非內容，就關閉
-        }); // 結束遮罩點擊事件
+        dialog.addEventListener("click", function (e) {
+            if (e.target === dialog) dialog.close();
+        });
         // 圖片找不到時顯示提示文字
-        qrImg.addEventListener("error", function () { // 當 QR Code 圖片載入失敗時
-            qrImg.style.display = "none"; // 隱藏破圖
-            document.getElementById("qrMissing").style.display = "block"; // 顯示提示文字
-        }); // 結束圖片錯誤事件
-    </script> <!-- 結束 JavaScript -->
+        qrImg.addEventListener("error", function () {
+            qrImg.style.display = "none";
+            document.getElementById("qrMissing").style.display = "block";
+        });
+    </script>
 
-</body> <!-- 結束網頁主體 -->
-</html> <!-- 結束網頁 -->
+</body>
+</html>
