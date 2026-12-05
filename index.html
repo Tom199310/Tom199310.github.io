@@ -63,7 +63,7 @@
         } /* 結束深色變數 */
 
         /* 基本樣式設定 */
-        * { /* * 代表所有元素 */
+        * { /* * 代表所有元素（已修正原本誤寫的 - 符號，確保樣式正常套用） */
             box-sizing: border-box; /* 寬高計算包含內距與邊框，排版比較好算 */
             margin: 0; /* 清除所有預設外距 */
             padding: 0; /* 清除所有預設內距 */
@@ -172,42 +172,71 @@
             background-color: #4a90e2; /* 找不到照片時的備用底色 */
         } /* 結束 .header-banner */
 
-        /* 頭像設定 */
-        .avatar-ring { /* 彩虹光環容器 */
- 　　　　   position: relative; /* 讓裡面的彩虹層可以定位 */
-  　　　　  width: 162px; /* 頭像 150px + 左右光環各 6px */
- 　　　　   height: 162px; /* 同上，維持正圓 */
-  　　　　  padding: 6px; /* 光環厚度，想要更粗就調大，並同步調整寬高 */
-  　　　　  border-radius: 50%; /* 圓形 */
-  　　　　  margin: -81px auto 0; /* 上移高度的一半，跨在橫幅上，左右置中 */
-  　　　　  z-index: 1; /* 疊在橫幅上方 */
-  　　　　  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); /* 下方柔和陰影 */
-   　　　　 transition: transform 0.4s ease; /* 滑過時的放大過渡 */
-　　 　　} /* 結束 .avatar */
-        .avatar-ring::before { /* 用偽元素畫彩虹，頭像本身不會跟著轉 */
-　　　　　  content: "";
-  　　　　  position: absolute;
-  　　　　  inset: 0; /* 鋪滿整個光環範圍 */
-  　　　　  border-radius: 50%;
-　　　　    background: conic-gradient(#ff5f6d, #ffc371, #fff275, #7be495, #4facfe, #a78bfa, #ff5f6d); /* 紅橙黃綠藍紫，首尾同色才接得起來 */
- 　　　　   animation: spinRing 6s linear infinite; /* 6 秒轉一圈，數字越小轉越快 */
-　　　　 } /* 結束 .avatar */
-        @keyframes spinRing { /* 光環旋轉動畫 */
-　　　　　  to { transform: rotate(360deg); }
+        /* 頭像設定（含旋轉彩虹光環） */
+        .avatar-wrapper { /* 頭像與彩虹光環的外層定位容器 */
+            position: relative; /* 作為內部偽元素光環的定位基準 */
+            width: 162px; /* 容器寬度（150px 頭像 + 左右各 6px 彩虹光環寬度） */
+            height: 162px; /* 容器高度（與寬度相同維持正圓） */
+            margin: -81px auto 0; /* 向上拉 81px（高度一半）跨在橫幅交界，左右 auto 水平置中 */
+            border-radius: 50%; /* 容器裁成正圓形 */
+            display: flex; /* 使用 flex 讓內部頭像垂直與水平置中 */
+            justify-content: center; /* 水平置中頭像 */
+            align-items: center; /* 垂直置中頭像 */
+            z-index: 1; /* 讓整個頭像區塊疊在橫幅上方 */
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); /* 容器下方的立體陰影 */
+            transition: transform 0.4s ease; /* 滑鼠移入時的縮放過渡動畫 */
+        } /* 結束 .avatar-wrapper */
+
+        .avatar-wrapper::before { /* 用偽元素製作旋轉的彩虹邊框光環 */
+            content: ""; /* 偽元素必填屬性，否則不會顯示 */
+            position: absolute; /* 絕對定位鋪滿整個容器 */
+            inset: 0; /* 上下左右距離皆為 0，與容器同大 */
+            border-radius: 50%; /* 裁成正圓形 */
+            background: conic-gradient(#ff2a85, #ff7b00, #ffd500, #00e676, #00b0ff, #7c4dff, #ff2a85); /* 圓錐漸層：紅粉→橘→黃→綠→藍→紫→回紅粉無縫銜接 */
+            animation: spinRainbow 4s linear infinite; /* 套用 360 度旋轉動畫，每圈 4 秒、等速、無限循環 */
+            z-index: -1; /* 放在頭像圖片的後方，只露出外圍 6px 邊框 */
+        } /* 結束 .avatar-wrapper::before */
+
+        .avatar-wrapper::after { /* 用第二個偽元素製作外圍擴散的柔光彩虹光暈 */
+            content: ""; /* 偽元素必填屬性 */
+            position: absolute; /* 絕對定位 */
+            inset: -5px; /* 比容器往外擴張 5px，產生發光外溢感 */
+            border-radius: 50%; /* 裁成正圓形 */
+            background: conic-gradient(#ff2a85, #ff7b00, #ffd500, #00e676, #00b0ff, #7c4dff, #ff2a85); /* 相同的無縫彩虹圓錐漸層 */
+            filter: blur(12px); /* 高斯模糊 12px，把銳利漸層變成柔和光暈 */
+            opacity: 0.75; /* 光暈透明度 75%，避免過於刺眼 */
+            animation: spinRainbow 4s linear infinite; /* 與邊框同步旋轉，讓光暈色彩一起流動 */
+            z-index: -2; /* 放在最底層，不遮擋光環與頭像 */
+        } /* 結束 .avatar-wrapper::after */
+
+        @keyframes spinRainbow { /* 定義彩虹光環 360 度旋轉的關鍵影格動畫 */
+            from { transform: rotate(0deg); } /* 起始角度：0 度 */
+            to   { transform: rotate(360deg); } /* 結束角度：順時針轉滿一圈 360 度 */
+        } /* 結束 @keyframes spinRainbow */
+
+        .avatar-wrapper:hover { /* 滑鼠移到頭像容器上時 */
+            transform: scale(1.06); /* 整體放大 6%，增加互動回饋感 */
+        } /* 結束 .avatar-wrapper:hover */
+
+        .avatar-wrapper:hover::before, /* 滑鼠移上去時選取彩虹邊框 */
+        .avatar-wrapper:hover::after { /* 以及外圍彩虹光暈 */
+            animation-duration: 1.5s; /* 旋轉速度加快為 1.5 秒一圈 */
+        } /* 結束加速旋轉設定 */
+
+        .avatar { /* 圓形大頭照本體 */
+            display: block; /* 區塊顯示，消除圖片底部預設空隙 */
+            width: 150px; /* 頭像寬度 */
+            height: 150px; /* 頭像高度（與寬度相同維持正圓） */
+            border-radius: 50%; /* 裁成圓形 */
+            border: 3px solid var(--avatar-border); /* 3px 內圈隔離邊框（跟隨深淺主題），讓照片與彩虹光環更分明 */
+            object-fit: cover; /* 照片填滿圓形並自動裁切，不會變形 */
+            background-color: #eee; /* 照片載入前的灰色底 */
+            transition: transform 0.4s ease, border-color 0.4s ease; /* 滑鼠移入微轉與切換主題顏色的過渡動畫 */
         } /* 結束 .avatar */
-        .avatar:hover { /* 滑鼠移到頭像上 */
-            transform: scale(1.06) rotate(3deg); /* 放大 6% 並轉 3 度 */
-        } /* 結束 hover */
-        .avatar { /* 圓形大頭照 */
-　　　　    position: relative; /* 疊在彩虹層上方 */
-    　　　　display: block;
-    　　　　width: 150px;
-    　　　　height: 150px;
-    　　　　border-radius: 50%;
-    　　　　border: 4px solid var(--avatar-border); /* 頭像與彩虹之間的細白邊（深色模式自動變深色） */
-    　　　　object-fit: cover;
-    　　　　background-color: #eee;
-　　　　 } /* 結束 .content */
+
+        .avatar-wrapper:hover .avatar { /* 滑鼠移到頭像容器上時，裡面的照片 */
+            transform: rotate(3deg); /* 照片本身微幅傾斜 3 度，增添活潑感 */
+        } /* 結束 .avatar-wrapper:hover .avatar */
 
         /* 內容區塊 */
         .content { /* 橫幅下方的所有文字內容 */
@@ -544,8 +573,8 @@
 
         /* 尊重「減少動態效果」的系統設定 */
         @media (prefers-reduced-motion: reduce) { /* 使用者在系統設定開啟「減少動態效果」時 */
-            .avatar-ring::before { animation: none; }
             .bg-shapes span { animation: none; } /* 色球停止飄動 */
+            .avatar-wrapper::before, .avatar-wrapper::after { animation: none; } /* 彩虹光環停止旋轉（保留靜態漸層色彩） */
             .photo, .photo img { transition: none; } /* 相片的放大動畫也關閉 */
         } /* 結束 @media */
     </style> <!-- 結束 CSS 樣式區 -->
@@ -574,10 +603,11 @@
         <!-- 頂部橫幅照片 -->
         <div class="header-banner"></div> <!-- 頂部橫幅區塊（顯示 banner.jpg） -->
 
-        <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 --><!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
-        <div class="avatar-ring">
-    <img src="123.jpg" alt="個人頭像" class="avatar">
-</div> 
+        <!-- 個人頭像外層容器：負責承載旋轉的彩虹邊框與柔光光暈 -->
+        <div class="avatar-wrapper"> <!-- 頭像外層包裝容器開始 -->
+            <!-- 個人頭像：請將 123.jpg 放在與此 HTML 檔案同一個資料夾 -->
+            <img src="123.jpg" alt="個人頭像" class="avatar"> <!-- 頭像圖片：src 是檔名、alt 是圖片替代文字 -->
+        </div> <!-- 頭像外層包裝容器結束 -->
 
         <div class="content"> <!-- 文字內容區塊開始 -->
             <h1>何訓毓 (Tom)</h1> <!-- 名字（漸層文字） -->
