@@ -73,7 +73,7 @@
             align-items: center;
             min-height: 100vh;
             padding: 20px;
-            transition: color 2s ease;
+            transition: color 0.4s ease;
         }
 
         /* 深色模式切換按鈕 */
@@ -115,7 +115,7 @@
             box-shadow: var(--card-shadow);
             overflow: hidden;
             text-align: center;
-            animation: fadeUp 0.8s ease both;
+            animation: fadeUp 2s ease 1s both;   /* 等 1 秒後才開始 */
             transition: background-color 0.4s ease, box-shadow 0.4s ease;
         }
         @keyframes fadeUp {
