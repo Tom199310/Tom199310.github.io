@@ -100,7 +100,6 @@
             width: 24px;
             height: 24px;
         }
-        /* 淺色模式顯示月亮（點擊切到深色），深色模式顯示太陽 */
         .theme-toggle .icon-sun { display: none; }
         :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
         :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
@@ -227,6 +226,10 @@
             padding: 10px 20px;
             border-radius: 8px;
             font-weight: bold;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
         }
         .btn svg {
             width: 20px;
@@ -244,11 +247,20 @@
             background-color: var(--accent-hover);
         }
         .btn-outline {
+            background: transparent;
             border: 1px solid var(--accent);
             color: var(--accent);
         }
         .btn-outline:hover {
             background-color: var(--tag-bg);
+        }
+        /* LINE 專屬綠色按鈕 */
+        .btn-line {
+            background-color: #06c755;
+            color: #ffffff;
+        }
+        .btn-line:hover {
+            background-color: #05a647;
         }
 
         /* 標籤與按鈕的懸浮效果 */
@@ -258,6 +270,79 @@
         .skill-tag:hover, .btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 14px var(--hover-shadow);
+        }
+
+        /* LINE QR Code 彈出視窗 */
+        .qr-dialog {
+            border: none;
+            border-radius: 16px;
+            padding: 28px 28px 24px;
+            width: min(320px, calc(100% - 40px));
+            background: var(--card-bg);
+            color: var(--text);
+            text-align: center;
+            margin: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        .qr-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+        }
+        .qr-dialog[open] {
+            animation: pop 0.25s ease both;
+        }
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        .qr-dialog h2 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            color: #06c755;
+        }
+        .qr-dialog p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        /* QR Code 放在白底方框裡，深色模式也能順利掃描 */
+        .qr-frame {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px;
+            display: inline-block;
+            margin-bottom: 18px;
+        }
+        .qr-frame img {
+            display: block;
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+        }
+        .qr-missing {
+            display: none;
+            width: 200px;
+            height: 200px;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .qr-close {
+            display: block;
+            margin: 0 auto;
+            padding: 8px 28px;
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--accent);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .qr-close:hover {
+            background: var(--tag-bg);
         }
 
         /* 手機版調整 */
@@ -273,11 +358,9 @@
 
     <!-- 深色模式切換按鈕 -->
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
-        <!-- 月亮（淺色模式時顯示） -->
         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
         </svg>
-        <!-- 太陽（深色模式時顯示） -->
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" fill="currentColor"/>
             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
@@ -344,9 +427,29 @@
                     </svg>
                     Threads
                 </a>
+                <!-- LINE：點擊後彈出 QR Code -->
+                <button type="button" class="btn btn-line" id="lineBtn">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14.5" rx="7"/>
+                        <path d="M9 17l-1.5 4.5 6-4.5z"/>
+                    </svg>
+                    LINE
+                </button>
             </div>
         </div>
     </div>
+
+    <!-- LINE QR Code 彈出視窗 -->
+    <dialog class="qr-dialog" id="qrDialog">
+        <h2>加我 LINE</h2>
+        <p>用 LINE 掃描 QR Code 加我為好友</p>
+        <div class="qr-frame">
+            <!-- 請將你的 LINE QR Code 圖片命名為 line-qr.png，放在與此 HTML 檔案同一個資料夾 -->
+            <img src="line-qr.png" alt="LINE QR Code" id="qrImg">
+            <div class="qr-missing" id="qrMissing">找不到 line-qr.png<br>請放在同一個資料夾</div>
+        </div>
+        <button type="button" class="qr-close" id="qrClose">關閉</button>
+    </dialog>
 
     <script>
         // 點擊按鈕切換深色／淺色，並記住選擇
@@ -355,6 +458,24 @@
             var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
             root.setAttribute("data-theme", next);
             try { localStorage.setItem("theme", next); } catch (e) {}
+        });
+
+        // LINE QR Code 彈出視窗
+        var dialog = document.getElementById("qrDialog");
+        document.getElementById("lineBtn").addEventListener("click", function () {
+            dialog.showModal();
+        });
+        document.getElementById("qrClose").addEventListener("click", function () {
+            dialog.close();
+        });
+        // 點擊視窗外的灰色背景也能關閉
+        dialog.addEventListener("click", function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+        // 圖片找不到時顯示提示文字
+        document.getElementById("qrImg").addEventListener("error", function () {
+            this.style.display = "none";
+            document.getElementById("qrMissing").style.display = "flex";
         });
     </script>
 
