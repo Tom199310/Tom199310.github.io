@@ -127,7 +127,7 @@
             font-weight: 500;
         }
 
-        /* 聯絡按鈕 */
+        /* 聯絡按鈕（圖示 + 文字） */
         .social-links {
             display: flex;
             justify-content: center;
@@ -135,11 +135,18 @@
             gap: 15px;
         }
         .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             text-decoration: none;
             padding: 10px 20px;
             border-radius: 8px;
             font-weight: bold;
-            transition: background-color 0.3s ease;
+        }
+        .btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
         }
         .btn-primary {
             background-color: #4a90e2;
