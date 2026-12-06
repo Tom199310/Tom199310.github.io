@@ -115,6 +115,85 @@
             to { transform: translate(40px, 60px) scale(1.15); } /* 終點：往右下移動 40px、60px，並放大 15% */
         } /* 結束 floatShape */
 
+        /* 淺色模式專屬：天燈背景 */
+        .lantern-sky { /* 天燈外層容器 */
+            position: fixed; /* 固定在畫面上，捲動時天燈不會跑掉 */
+            inset: 0; /* 上下左右貼齊整個視窗 */
+            z-index: 0; /* 位於背景之上、名片（z-index: 2）之下，確保不會被背景遮住 */
+            overflow: hidden; /* 裁掉飛出螢幕的天燈，不出現捲軸 */
+            pointer-events: none; /* 滑鼠點擊可穿透，不影響操作按鈕 */
+            opacity: 1; /* 淺色模式預設顯示 */
+            visibility: visible; /* 淺色模式啟用顯示 */
+            transition: opacity 0.6s ease, visibility 0.6s; /* 切換主題時柔和淡入淡出 */
+        } /* 結束 .lantern-sky */
+
+        :root[data-theme="dark"] .lantern-sky { /* 當切換為深色模式時 */
+            opacity: 0; /* 隱藏天燈 */
+            visibility: hidden; /* 完全不顯示 */
+        } /* 結束深色模式隱藏控制 */
+        :root[data-theme="dark"] .lantern-sky span { /* 深色模式時 */
+            animation-play-state: paused; /* 暫停天燈動畫，節省效能 */
+        } /* 結束暫停動畫 */
+
+        /* 每一盞天燈：位置、大小、飛行時間、延遲由下方 JavaScript 隨機產生 */
+        .lantern-sky span { /* 天燈外層（只負責位置與升空動畫，燈身與光暈由偽元素畫） */
+            position: absolute; /* 絕對定位以便各自設定水平位置 */
+            bottom: calc(var(--size) * -1.8); /* 從畫面下方外側出發（越大的燈藏得越深） */
+            left: var(--left); /* 水平位置（每盞不同） */
+            width: var(--size); /* 燈身寬度（大小代表遠近） */
+            height: calc(var(--size) * 1.05); /* 燈身高度，略比寬度高 */
+            opacity: 0; /* 起飛前隱藏，由動畫控制淡入 */
+            animation: /* 同時套用兩個動畫 */
+                lanternRise var(--dur) linear infinite var(--delay), /* 升空：飛行時間、等速、無限循環、延遲（負值＝載入時就已在空中） */
+                lanternFlicker 2.4s ease-in-out infinite alternate; /* 火光忽明忽暗 */
+        } /* 結束 .lantern-sky span */
+
+        .lantern-sky span::before { /* 天燈周圍的柔和暖光暈（畫在燈身後面） */
+            content: ""; /* 偽元素必填屬性 */
+            position: absolute; /* 絕對定位 */
+            inset: -45%; /* 比燈身大一圈，光才會外溢 */
+            border-radius: 50%; /* 圓形光暈 */
+            background: radial-gradient(circle, rgba(255, 190, 70, 0.55) 0%, rgba(255, 140, 40, 0.22) 45%, transparent 70%); /* 中心橘黃、往外漸淡到透明 */
+        } /* 結束光暈 */
+
+        .lantern-sky span::after { /* 燈身：上寬下窄的紙燈，像平溪天燈 */
+            content: var(--txt, ""); /* 燈身側面的祈福文字（只有較大的天燈才有，由 JS 填入） */
+            position: absolute; /* 絕對定位鋪滿外層 */
+            inset: 0; /* 與外層同大 */
+            clip-path: polygon(9% 0, 91% 0, 100% 13%, 86% 100%, 14% 100%, 0 13%); /* 裁成上寬下窄的六邊形紙燈外形 */
+            background: /* 疊加多層背景 */
+                radial-gradient(ellipse 38% 9% at 50% 97%, #fffde6 0%, rgba(255, 253, 230, 0) 100%), /* 最上層：底部開口發亮的橢圓 */
+                linear-gradient(90deg, rgba(190, 80, 0, 0.42), transparent 28%, transparent 72%, rgba(190, 80, 0, 0.42)), /* 左右兩側偏橘的陰影，做出立體感 */
+                linear-gradient(180deg, rgba(200, 90, 0, 0.35), transparent 30%), /* 頂部偏暗一點 */
+                radial-gradient(ellipse at 50% 88%, #fffbd2 0%, #ffe27a 30%, #ffb52e 68%, #f08a12 100%); /* 底層：中下方最亮的黃白，向外變橘 */
+            display: flex; /* 用 flex 讓文字置中 */
+            align-items: center; /* 垂直置中 */
+            justify-content: center; /* 水平置中 */
+            writing-mode: vertical-rl; /* 文字直書，由右往左排列 */
+            white-space: pre; /* 讓 \A 換行生效，形成兩排字 */
+            font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "KaiTi", "Noto Serif TC", serif; /* 優先使用楷體，像手寫祈福 */
+            font-weight: bold; /* 粗體，毛筆感 */
+            font-size: calc(var(--size) * 0.2); /* 字體大小跟隨燈身 */
+            letter-spacing: 0.12em; /* 字距 */
+            color: rgba(150, 45, 10, 0.78); /* 暗紅褐色，像墨跡 */
+            transform: rotate(var(--tilt, 0deg)); /* 每盞稍微傾斜，更自然 */
+        } /* 結束燈身 */
+
+        @keyframes lanternRise { /* 定義天燈緩緩升空並左右搖擺的軌跡 */
+            0%   { opacity: 0; transform: translate(0, 0); } /* 起點：透明，在畫面下方 */
+            8%   { opacity: 0.95; } /* 很快淡入 */
+            25%  { transform: translate(14px, -28vh); } /* 往右飄、升高 28% 螢幕高度 */
+            50%  { transform: translate(-12px, -58vh); } /* 往左飄、升到一半多 */
+            75%  { opacity: 0.9; transform: translate(12px, -92vh); } /* 再往右飄、接近頂端 */
+            100% { opacity: 0; transform: translate(-8px, -130vh); } /* 飛出畫面上方並消失 */
+        } /* 結束 @keyframes lanternRise */
+
+        @keyframes lanternFlicker { /* 定義火光閃爍：只改亮度，不跟升空動畫搶 transform */
+            from { filter: brightness(0.85); } /* 較暗時 */
+            to   { filter: brightness(1.2); } /* 較亮時 */
+        } /* 結束 @keyframes lanternFlicker */
+
+
         /* 深色模式專屬：夜空繁星與流星雨背景 */
         .meteor-shower { /* 流星雨外層容器 */
             position: fixed; /* 固定在畫面上，捲動時星空不會跑掉 */
@@ -180,20 +259,10 @@
         } /* 結束流星前端星核 */
 
         @keyframes meteorFall { /* 定義單顆流星劃過夜空的軌跡 */
-            0% { /* 剛出現 */
-                opacity: 0; /* 透明 */
-                transform: rotate(-38deg) translateX(0); /* 位於起點 */
-            } /* 結束 0% */
-            6% { /* 瞬間點亮 */
-                opacity: 1; /* 達到最高亮度 */
-            } /* 結束 6% */
-            80% { /* 劃過夜空中段 */
-                opacity: 0.95; /* 保持清晰拖尾 */
-            } /* 結束 80% */
-            100% { /* 飛出畫面左下方 */
-                opacity: 0; /* 逐漸消散 */
-                transform: rotate(-38deg) translateX(-120vmax); /* 沿斜角向前飛行 120vmax 橫跨整個螢幕 */
-            } /* 結束 100% */
+            0% { opacity: 0; transform: rotate(-38deg) translateX(0); } /* 剛出現：透明、位於起點 */
+            6% { opacity: 1; } /* 瞬間點亮 */
+            80% { opacity: 0.95; } /* 劃過夜空中段，保持清晰拖尾 */
+            100% { opacity: 0; transform: rotate(-38deg) translateX(-120vmax); } /* 飛出畫面左下方並消散，沿斜角橫跨整個螢幕 */
         } /* 結束 @keyframes meteorFall */
 
         /* 12 顆流星各自設定不同起始座標、飛行時間與延遲，形成錯落有致的流星雨 */
@@ -209,6 +278,12 @@
         .meteor-shower span:nth-child(10) { top: -4%;  left: 68%; animation-duration: 4.1s; animation-delay: 3.9s; width: 160px; } /* 第 10 顆 */
         .meteor-shower span:nth-child(11) { top: 32%;  left: 99%; animation-duration: 3.5s; animation-delay: 4.4s; } /* 第 11 顆 */
         .meteor-shower span:nth-child(12) { top: -7%;  left: 28%; animation-duration: 3.8s; animation-delay: 2.6s; width: 175px; } /* 第 12 顆 */
+
+        @media (prefers-reduced-motion: reduce) { /* 如果使用者系統設定「減少動態效果」 */
+            .lantern-sky span { animation: none; opacity: 0.85; bottom: auto; top: var(--rest); } /* 天燈停止移動，固定停在各自的高度 */
+            .meteor-shower span { display: none; } /* 流星不顯示 */
+            .meteor-shower::before { animation: none; } /* 星星也不閃爍 */
+        } /* 結束減少動態效果設定 */
 
         /* 深色模式切換按鈕 */
         .theme-toggle { /* 右上角的圓形切換按鈕 */
@@ -243,7 +318,7 @@
         /* 個人名片主容器 */
         .card { /* 整張名片 */
             position: relative; /* 啟用 z-index 層級定位 */
-            z-index: 2; /* 確保名片疊在流星雨背景（z-index: 0）的上方 */
+            z-index: 2; /* 確保名片疊在天燈與流星雨背景（z-index: 0）的上方 */
             background-color: var(--card-bg); /* 底色使用主題變數 */
             max-width: 600px; /* 最寬 600px，電腦上不會太寬 */
             width: 100%; /* 小螢幕時佔滿可用寬度 */
@@ -677,6 +752,9 @@
         <span></span> <!-- 第三顆色球：紫色 -->
     </div> <!-- 結束色球容器 -->
 
+    <!-- 淺色模式專屬：天燈背景（天燈由下方 JavaScript 自動產生，數量可在 script 裡調整） -->
+    <div class="lantern-sky" id="lanternSky" aria-hidden="true"></div> <!-- 天燈容器，切換為深色模式時自動隱藏 -->
+
     <!-- 深色模式專屬：夜空繁星與流星雨背景（共 12 顆流星） -->
     <div class="meteor-shower" aria-hidden="true"> <!-- 流星雨容器，切換為深色模式時自動顯示 -->
         <span></span> <!-- 流星 1 -->
@@ -826,6 +904,29 @@
     </dialog> <!-- 結束彈出視窗 -->
 
     <script> <!-- 開始網頁互動用的 JavaScript -->
+        // 產生天燈：數量、大小、速度都在這裡調整
+        (function () { // 立即執行函式
+            var sky = document.getElementById("lanternSky"); // 取得天燈容器
+            var count = window.innerWidth <= 480 ? 22 : 44; // 天燈數量：手機 22 盞、電腦 44 盞（想更密就加大）
+            var wishes = ["福\\A平安", "平安\\A喜樂", "心想\\A事成", "願望\\A成真", "福佑\\A平安", "萬事\\A如意"]; // 燈身上的祈福文字，\A 代表換成第二排
+            for (var i = 0; i < count; i++) { // 逐盞產生
+                var big = Math.random() < 0.14; // 約 14% 是大燈（營造近景的大天燈）
+                var size = big ? 62 + Math.random() * 40 : 16 + Math.random() * 30; // 大燈 62~102px，其餘 16~46px
+                var dur = 40 - size * 0.18 + Math.random() * 10; // 升空秒數：越大的燈越快，看起來比較近
+                var el = document.createElement("span"); // 建立一盞天燈
+                el.style.setProperty("--left", (Math.random() * 100 - 3).toFixed(1) + "%"); // 水平位置隨機
+                el.style.setProperty("--size", size.toFixed(0) + "px"); // 大小
+                el.style.setProperty("--dur", dur.toFixed(1) + "s"); // 升空時間
+                el.style.setProperty("--delay", (-Math.random() * dur).toFixed(1) + "s"); // 負的延遲：一開始就散布在天空各處
+                el.style.setProperty("--rest", (Math.random() * 85).toFixed(0) + "%"); // 減少動態效果時停留的高度
+                el.style.setProperty("--tilt", (Math.random() * 24 - 12).toFixed(0) + "deg"); // 隨機傾斜 ±12 度
+                if (size > 44) { // 只有夠大的燈才寫字，小燈字太小看不清楚
+                    el.style.setProperty("--txt", '"' + wishes[Math.floor(Math.random() * wishes.length)] + '"'); // 隨機挑一句祈福文字
+                } // 結束寫字判斷
+                sky.appendChild(el); // 放進夜空
+            } // 結束迴圈
+        })(); // 結束並立刻執行
+
         // 深色／淺色切換，並記住選擇
         document.getElementById("themeToggle").addEventListener("click", function () { // 找到切換按鈕，點擊時執行下面的動作
             var root = document.documentElement; // 取得 <html> 元素
